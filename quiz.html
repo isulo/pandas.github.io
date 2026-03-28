@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz Pandas — 4ème EG 2024/2025</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Sora:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#09192E;--navyM:#0F2040;--navyL:#1A3A5C;
+  --mint:#00C896;--orange:#E07B29;--red:#D93838;--blue:#2E86DE;
+  --white:#F4F7FA;--gray:#64748B;--lightG:#CBD5E1;
+  --cbg:#0B1120;--ckw:#C792EA;--cstr:#F78C6C;--cfn:#82AAFF;--cc:#607B96;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--navy);color:var(--white);font-family:'Sora',sans-serif;min-height:100vh;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;background:linear-gradient(rgba(0,200,150,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(0,200,150,.03) 1px,transparent 1px);background-size:48px 48px;pointer-events:none;z-index:0}
+
+/* PROGRESS */
+.pbar-wrap{height:4px;background:rgba(255,255,255,.07)}
+.pbar{height:100%;background:var(--mint);width:0%;transition:width .4s ease}
+
+/* HERO */
+.hero{padding:42px 24px 26px;text-align:center;position:relative;z-index:1;max-width:740px;margin:0 auto}
+.badge{display:inline-flex;align-items:center;gap:6px;background:rgba(0,200,150,.1);border:1px solid rgba(0,200,150,.25);border-radius:40px;padding:4px 15px;font-size:.68rem;font-weight:700;letter-spacing:.12em;color:var(--mint);text-transform:uppercase;margin-bottom:12px}
+.hero h1{font-size:clamp(1.5rem,3.8vw,2.5rem);font-weight:800;line-height:1.1;margin-bottom:8px}
+.hero h1 span{color:var(--mint)}
+.hero p{color:var(--lightG);font-size:.84rem;max-width:460px;margin:0 auto;line-height:1.7;font-weight:300}
+
+/* MAIN */
+main{position:relative;z-index:1;max-width:780px;margin:0 auto;padding:22px 16px 100px}
+
+/* START */
+.start{text-align:center;padding:6px 0 30px}
+.cat-filter{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-bottom:20px}
+.cf{padding:5px 13px;border-radius:20px;border:1px solid rgba(255,255,255,.12);background:transparent;cursor:pointer;font-family:'Sora',sans-serif;font-size:.72rem;font-weight:600;color:var(--gray);transition:all .2s}
+.cf:hover{border-color:var(--mint);color:var(--mint)}
+.cf.on{background:rgba(0,200,150,.14);border-color:var(--mint);color:var(--mint)}
+.cf-all.on{background:var(--mint);color:var(--navy)}
+.stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:11px;max-width:390px;margin:0 auto 26px}
+.stat-c{background:var(--navyM);border:1px solid rgba(255,255,255,.07);border-radius:11px;padding:15px 10px;text-align:center}
+.stat-n{font-size:1.8rem;font-weight:800;color:var(--mint);margin-bottom:3px}
+.stat-l{font-size:.68rem;color:var(--gray);text-transform:uppercase;letter-spacing:.08em;font-weight:600}
+.btn-start{padding:13px 34px;background:var(--mint);color:var(--navy);border:none;border-radius:11px;font-family:'Sora',sans-serif;font-size:.95rem;font-weight:800;cursor:pointer;transition:all .2s;display:inline-flex;align-items:center;gap:9px}
+.btn-start:hover{opacity:.88;transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,200,150,.4)}
+
+/* QUIZ AREA */
+.qarea{display:none}
+
+/* STATUS */
+.qstatus{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;gap:10px;flex-wrap:wrap}
+.q-num{font-family:'JetBrains Mono',monospace;font-size:.74rem;color:var(--gray);font-weight:700}
+.score-pill{font-family:'JetBrains Mono',monospace;font-size:.74rem;font-weight:700;background:var(--mint);color:var(--navy);padding:5px 14px;border-radius:20px}
+
+/* QUESTION CARD */
+.qcard{background:var(--navyM);border:1px solid rgba(255,255,255,.08);border-radius:16px;overflow:hidden;animation:slideIn .3s ease}
+@keyframes slideIn{from{opacity:0;transform:translateY(11px)}to{opacity:1;transform:translateY(0)}}
+.qcard-top{display:flex;align-items:stretch;border-bottom:1px solid rgba(255,255,255,.06)}
+.qcard-cat{padding:8px 14px;font-size:.67rem;font-weight:800;text-transform:uppercase;letter-spacing:.1em;display:flex;align-items:center;white-space:nowrap;flex-shrink:0}
+.qcard-type{padding:8px 14px;font-size:.69rem;color:var(--gray);display:flex;align-items:center;flex:1;border-left:1px solid rgba(255,255,255,.06)}
+.qcard-idx{padding:8px 14px;font-family:'JetBrains Mono',monospace;font-size:.69rem;color:var(--gray);display:flex;align-items:center;border-left:1px solid rgba(255,255,255,.06);white-space:nowrap;flex-shrink:0}
+.qcard-body{padding:22px}
+
+/* QUESTION TEXT */
+.q-text{font-size:.98rem;font-weight:700;line-height:1.55;margin-bottom:14px}
+.q-text code,.q-code-inline{font-family:'JetBrains Mono',monospace;font-size:.88rem;background:rgba(0,200,150,.1);color:var(--mint);padding:2px 8px;border-radius:5px}
+
+/* CODE BLOCK */
+.q-code{background:var(--cbg);border:1px solid rgba(255,255,255,.07);border-radius:9px;padding:12px 15px;font-family:'JetBrains Mono',monospace;font-size:.79rem;line-height:1.85;margin-bottom:16px;overflow-x:auto;white-space:pre}
+.kw{color:var(--ckw)}.fn{color:var(--cfn)}.st{color:var(--cstr)}.cm{color:var(--cc);font-style:italic}.nm{color:#F78C6C}.kw2{color:#89DDFF}.al{color:var(--mint);font-weight:700}
+.blank{background:rgba(0,200,150,.15);border:1px solid rgba(0,200,150,.4);border-radius:4px;padding:1px 9px;color:var(--mint);font-weight:700}
+
+/* OPTIONS */
+.opts{display:flex;flex-direction:column;gap:9px;margin-bottom:16px}
+.opt{display:flex;align-items:flex-start;gap:12px;padding:12px 15px;border-radius:11px;border:2px solid rgba(255,255,255,.08);background:rgba(255,255,255,.02);cursor:pointer;transition:all .2s;text-align:left;width:100%;font-family:'Sora',sans-serif}
+.opt:hover:not(:disabled){border-color:rgba(0,200,150,.38);background:rgba(0,200,150,.05)}
+.opt-k{width:26px;height:26px;border-radius:7px;background:rgba(255,255,255,.06);display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:.72rem;font-weight:700;color:var(--gray);flex-shrink:0;transition:all .2s;margin-top:1px}
+.opt-t{font-size:.86rem;line-height:1.5;flex:1;color:var(--lightG)}
+.opt-t code{font-family:'JetBrains Mono',monospace;font-size:.81rem;background:rgba(0,200,150,.08);color:var(--mint);padding:1px 5px;border-radius:4px}
+.opt.correct{border-color:var(--mint)!important;background:rgba(0,200,150,.1)!important}
+.opt.correct .opt-k{background:var(--mint);color:var(--navy)}
+.opt.wrong{border-color:var(--red)!important;background:rgba(217,56,56,.08)!important}
+.opt.wrong .opt-k{background:var(--red);color:#fff}
+.opt.reveal{border-color:rgba(0,200,150,.45)!important;background:rgba(0,200,150,.05)!important}
+.opt.reveal .opt-k{border:2px solid var(--mint);color:var(--mint);background:transparent}
+.opt:disabled{cursor:default}
+
+/* FEEDBACK */
+.qfb{border-radius:10px;padding:12px 15px;font-size:.82rem;line-height:1.65;display:none;margin-bottom:14px}
+.qfb.show{display:block;animation:faIn .22s ease}
+@keyframes faIn{from{opacity:0}to{opacity:1}}
+.qfb-ok{background:rgba(0,200,150,.09);border:1px solid rgba(0,200,150,.28);color:#a7f3d0}
+.qfb-ko{background:rgba(217,56,56,.08);border:1px solid rgba(217,56,56,.25);color:#fca5a5}
+.qfb strong{font-weight:700}
+.qfb code{font-family:'JetBrains Mono',monospace;font-size:.78rem;background:rgba(0,0,0,.2);padding:1px 5px;border-radius:4px;color:var(--mint)}
+
+/* CONTROLS */
+.controls{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.btn-next{padding:10px 24px;background:var(--mint);color:var(--navy);border:none;border-radius:10px;font-family:'Sora',sans-serif;font-size:.85rem;font-weight:800;cursor:pointer;transition:all .2s;display:none;align-items:center;gap:7px}
+.btn-next:hover{opacity:.88}
+.btn-next.show{display:inline-flex}
+.btn-skip{padding:10px 16px;background:transparent;color:var(--gray);border:1px solid rgba(255,255,255,.1);border-radius:10px;font-family:'Sora',sans-serif;font-size:.82rem;font-weight:600;cursor:pointer;transition:all .2s}
+.btn-skip:hover{color:var(--lightG)}
+
+/* KEYBOARD HINT */
+.kbd-hint{font-size:.67rem;color:var(--gray);text-align:center;margin-bottom:14px;font-family:'JetBrains Mono',monospace}
+.kbd{display:inline-block;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:4px;padding:1px 6px;font-size:.67rem;margin:0 2px}
+
+/* SCORE */
+.score-screen{display:none;text-align:center;padding:20px 0 30px}
+.score-screen.show{display:block;animation:slideIn .4s ease}
+.score-ring{width:140px;height:140px;border-radius:50%;margin:0 auto 20px;display:flex;align-items:center;justify-content:center;flex-direction:column;border:4px solid var(--mint);background:rgba(0,200,150,.07);position:relative}
+.score-ring::before{content:'';position:absolute;inset:-8px;border-radius:50%;border:2px solid rgba(0,200,150,.18)}
+.sc-pct{font-size:2.1rem;font-weight:800;color:var(--mint);line-height:1}
+.sc-lbl2{font-size:.7rem;color:var(--gray);margin-top:3px;font-weight:600}
+.sc-msg{font-size:1.1rem;font-weight:800;margin-bottom:5px}
+.sc-sub{color:var(--lightG);font-size:.83rem;margin-bottom:22px}
+.sc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:11px;max-width:380px;margin:0 auto 22px}
+.sc-cell{background:var(--navyM);border:1px solid rgba(255,255,255,.07);border-radius:10px;padding:13px 10px;text-align:center}
+.sc-n{font-size:1.5rem;font-weight:800;margin-bottom:3px}
+.sc-lbl{font-size:.67rem;color:var(--gray);text-transform:uppercase;letter-spacing:.08em;font-weight:600}
+.sc-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:30px}
+.sc-btn{padding:10px 22px;border-radius:10px;font-family:'Sora',sans-serif;font-size:.83rem;font-weight:700;cursor:pointer;transition:all .2s;text-decoration:none;display:inline-flex;align-items:center;gap:6px;border:none}
+.sc-btn-m{background:var(--mint);color:var(--navy)}
+.sc-btn-o{background:transparent;color:var(--mint);border:2px solid var(--mint)!important}
+.sc-btn:hover{opacity:.88}
+
+/* REVIEW */
+.rv-wrap{max-width:680px;margin:0 auto;text-align:left}
+.rv-lbl{font-size:.76rem;font-weight:700;color:var(--mint);text-transform:uppercase;letter-spacing:.1em;margin-bottom:12px}
+.rv-item{margin-bottom:9px;border-radius:10px;overflow:hidden;border:1px solid rgba(255,255,255,.07)}
+.rv-hd{display:flex;align-items:flex-start;gap:10px;padding:10px 13px;background:rgba(255,255,255,.03)}
+.rv-ico{font-size:.93rem;flex-shrink:0;margin-top:1px}
+.rv-q{font-size:.8rem;font-weight:600;flex:1;line-height:1.45}
+.rv-bd{padding:10px 13px;border-top:1px solid rgba(255,255,255,.05);font-size:.78rem;color:var(--lightG);line-height:1.65}
+.rv-bd code{font-family:'JetBrains Mono',monospace;font-size:.76rem;background:rgba(0,200,150,.08);color:var(--mint);padding:1px 5px;border-radius:4px}
+
+/* FLOATING */
+.floats{position:fixed;bottom:24px;right:24px;z-index:200;display:flex;flex-direction:column;gap:10px;align-items:flex-end}
+.fl{display:flex;align-items:center;gap:8px;text-decoration:none;font-family:'Sora',sans-serif;font-size:.81rem;font-weight:800;padding:10px 18px;border-radius:50px;transition:all .2s;white-space:nowrap}
+.fl:hover{transform:translateY(-2px)}
+.fl-p{background:var(--mint);color:var(--navy);box-shadow:0 4px 20px rgba(0,200,150,.4)}
+.fl-o{background:var(--navyM);color:var(--mint);border:2px solid var(--mint);box-shadow:0 4px 20px rgba(0,200,150,.18)}
+
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:var(--navy)}
+::-webkit-scrollbar-thumb{background:rgba(0,200,150,.3);border-radius:3px}
+.footer{text-align:center;padding:20px;color:var(--gray);font-size:.72rem;border-top:1px solid rgba(255,255,255,.06);position:relative;z-index:1}
+</style>
+</head>
+<body>
+
+<div class="pbar-wrap"><div class="pbar" id="pbar"></div></div>
+
+<div class="hero">
+  <div class="badge">🧠 Quiz interactif</div>
+  <h1>Quiz <span>Pandas</span></h1>
+  <p>57 questions pour réviser et consolider toutes les fonctions Pandas vues en cours — QCM, Vrai/Faux et compléter le code.</p>
+</div>
+
+<main>
+
+<!-- START -->
+<div class="start" id="start-screen">
+  <div class="cat-filter" id="cat-filter">
+    <button class="cf cf-all on" data-cat="all">Toutes les catégories</button>
+    <button class="cf" data-cat="import">Importation bibliothèque</button>
+    <button class="cf" data-cat="creation">Création DataFrame</button>
+    <button class="cf" data-cat="donnees">Importation données</button>
+    <button class="cf" data-cat="manipulation">Manipulation</button>
+    <button class="cf" data-cat="affichage">Affichage</button>
+    <button class="cf" data-cat="modification">Modification & Ajout</button>
+    <button class="cf" data-cat="nettoyage">Nettoyage</button>
+    <button class="cf" data-cat="statistiques">Fonctions statistiques</button>
+    <button class="cf" data-cat="filtrage">Conditions & Filtrage</button>
+    <button class="cf" data-cat="tri">Tri</button>
+    <button class="cf" data-cat="graphiques">Graphiques</button>
+  </div>
+  <div class="stats-grid">
+    <div class="stat-c"><div class="stat-n" id="st-total">50</div><div class="stat-l">Questions</div></div>
+    <div class="stat-c"><div class="stat-n">3</div><div class="stat-l">Types</div></div>
+    <div class="stat-c"><div class="stat-n">11</div><div class="stat-l">Catégories</div></div>
+  </div>
+  <button class="btn-start" id="btn-start">🚀 Commencer le quiz</button>
+</div>
+
+<!-- QUIZ -->
+<div class="qarea" id="qarea">
+  <div class="qstatus">
+    <span class="q-num" id="q-num">Question 1 / 50</span>
+    <span class="score-pill" id="score-pill">0 pts</span>
+  </div>
+  <div class="kbd-hint">
+    Raccourcis : <span class="kbd">A</span><span class="kbd">B</span><span class="kbd">C</span><span class="kbd">D</span> pour répondre &nbsp;·&nbsp; <span class="kbd">Entrée</span> pour suivant &nbsp;·&nbsp; <span class="kbd">Échap</span> pour passer
+  </div>
+  <div class="qcard" id="qcard">
+    <div class="qcard-top">
+      <div class="qcard-cat"  id="qcard-cat"></div>
+      <div class="qcard-type" id="qcard-type"></div>
+      <div class="qcard-idx"  id="qcard-idx"></div>
+    </div>
+    <div class="qcard-body">
+      <div class="q-text" id="q-text"></div>
+      <div class="q-code" id="q-code" style="display:none"></div>
+      <div class="opts"   id="q-opts"></div>
+      <div class="qfb"    id="q-fb"></div>
+      <div class="controls">
+        <button class="btn-skip" id="btn-skip">Passer →</button>
+        <button class="btn-next" id="btn-next">Suivant →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SCORE -->
+<div class="score-screen" id="score-screen">
+  <div class="score-ring" id="score-ring">
+    <div class="sc-pct" id="sc-pct">0%</div>
+    <div class="sc-lbl2">Score</div>
+  </div>
+  <div class="sc-msg" id="sc-msg"></div>
+  <div class="sc-sub" id="sc-sub"></div>
+  <div class="sc-grid">
+    <div class="sc-cell"><div class="sc-n" style="color:var(--mint)" id="sc-ok">0</div><div class="sc-lbl">Correctes</div></div>
+    <div class="sc-cell"><div class="sc-n" style="color:var(--red)"  id="sc-ko">0</div><div class="sc-lbl">Incorrectes</div></div>
+    <div class="sc-cell"><div class="sc-n" style="color:var(--orange)" id="sc-sk">0</div><div class="sc-lbl">Passées</div></div>
+  </div>
+  <div class="sc-btns">
+    <button class="sc-btn sc-btn-m" id="btn-restart">🔄 Rejouer</button>
+    <a href="index.html" class="sc-btn sc-btn-o">📚 Cours</a>
+    <a href="exercices.html"                   class="sc-btn sc-btn-o">📝 Exercices</a>
+  </div>
+  <div class="rv-wrap">
+    <div class="rv-lbl">📋 Récapitulatif</div>
+    <div id="rv-list"></div>
+  </div>
+</div>
+
+</main>
+
+<div class="floats">
+  <a href="index.html" class="fl fl-p">📚 Cours</a>
+  <a href="exercices.html"                   class="fl fl-o">📝 Exercices</a>
+</div>
+
+<div class="footer">Quiz Pandas — Annexe officielle 2024/2025 — 4ème Économie & Gestion</div>
+
+<script>
+// ══════════════════════════════════════════════════════════════
+// BANQUE DE QUESTIONS — strictement conformes à l'annexe
+// Syntaxes de référence :
+//   import pandas  |  import pandas as ps  |  from pandas import *
+//   pandas.DataFrame({…})
+//   pandas.read_excel("Fichier", "Feuille")
+//   pandas.read_csv("Fichier", sep="séparateur")
+//   df.shape / df.size / df.info() / df.columns
+//   df.rename(columns={…}) / df.drop([…]) / df.drop(df.index[N:N]) / df.drop(columns=[…])
+//   df["Col"] / df[["C1","C2"]] / df["Col"][N:N] / df.loc[N] / df.head(n) / df.tail(n)
+//   df.loc[N:N] / df.loc[[N,N]] / df.loc[N,"Col"]
+//   df.loc[N,"Col"]=val / df.loc[N]=[…] / df["Col"]=val
+//   df.drop_duplicates() / df.dropna() / df.dropna(axis=1)
+//   mean() min() max() sum() count()  /  df.groupby(["Col"]).Fn()
+//   df[df["Col"] op val] / (…) & (…) / (…) | (…) / .isin([…])
+//   df.sort_values(by=["Col"], ascending=[True/False])
+//   df.plot.bar(x=…,y=…,title=…,color=…) / df.plot.line(…) / plt.show()
+// ══════════════════════════════════════════════════════════════
+const BANK = [
+
+  // ════════════════════════════
+  // 1. IMPORTATION BIBLIOTHÈQUE
+  // ════════════════════════════
+  {
+    cat:'import', catLabel:'📦 Importation bibliothèque', type:'QCM',
+    q:'Avec <code>import pandas as ps</code>, quel préfixe utilises-tu pour appeler <code>read_csv()</code> ?',
+    opts:['pandas.read_csv(...)','pd.read_csv(...)','ps.read_csv(...)','read_csv(...)'],
+    ans:2,
+    expl:'L\'alias choisi est <code>ps</code> → le préfixe est <code>ps.</code> pour toutes les fonctions Pandas dans le script.'
+  },
+  {
+    cat:'import', catLabel:'📦 Importation bibliothèque', type:'QCM',
+    q:'Avec <code>from pandas import *</code>, comment appelles-tu la fonction <code>read_excel()</code> ?',
+    opts:['pandas.read_excel(...)','ps.read_excel(...)','read_excel(...)','pand.read_excel(...)'],
+    ans:2,
+    expl:'<code>from pandas import *</code> importe tout directement — <strong>aucun préfixe</strong> n\'est nécessaire.'
+  },
+  {
+    cat:'import', catLabel:'📦 Importation bibliothèque', type:'VF',
+    q:'Vrai ou Faux : Dans un même script, on peut mélanger <code>ps.read_csv()</code> et <code>pandas.read_csv()</code> si on a importé avec <code>import pandas as ps</code>.',
+    opts:['✅ Vrai','❌ Faux'],
+    ans:1,
+    expl:'<strong>Faux.</strong> Il faut être <strong>cohérent dans tout le script</strong> : un seul préfixe doit être utilisé partout.'
+  },
+  {
+    cat:'import', catLabel:'📦 Importation bibliothèque', type:'Compléter',
+    q:'Complète la ligne d\'importation de Matplotlib (l\'alias standard est <code>plt</code>) :',
+    code:'import matplotlib.pyplot ___ plt',
+    opts:['from','import','as','is'],
+    ans:2,
+    expl:'<code>import matplotlib.pyplot as plt</code> — <code>as plt</code> définit l\'alias. L\'affichage du graphique se fait ensuite avec <code>plt.show()</code>.'
+  },
+  {
+    cat:'import', catLabel:'📦 Importation bibliothèque', type:'QCM',
+    q:'Avec <code>import pandas</code> (sans alias), comment appelles-tu la fonction <code>DataFrame()</code> ?',
+    opts:['ps.DataFrame(...)','pd.DataFrame(...)','pandas.DataFrame(...)','DataFrame(...)'],
+    ans:2,
+    expl:'Sans alias, le préfixe est le nom complet : <code>pandas.</code>. Exemple : <code>pandas.read_csv(...)</code>.'
+  },
+
+  // ════════════════════════════
+  // 2. CRÉATION D'UN DATAFRAME
+  // ════════════════════════════
+  {
+    cat:'creation', catLabel:'🗂️ Création DataFrame', type:'QCM',
+    q:'Quelle syntaxe crée un DataFrame manuellement avec <code>ps</code> comme alias ?',
+    opts:['ps.DataFrame(["Ville":["Tunis","Sfax"]])','ps.DataFrame({"Ville":["Tunis","Sfax"]})','ps.DataFrame[{"Ville":["Tunis","Sfax"]}]','ps.create({"Ville":["Tunis","Sfax"]})'],
+    ans:1,
+    expl:'<code>ps.DataFrame({"Id_Colonne1":["Val1",...], ..., "Id_ColonneM":[Val1,...]})</code> — on passe un <strong>dictionnaire</strong> entre <code>{ }</code>.'
+  },
+  {
+    cat:'creation', catLabel:'🗂️ Création DataFrame', type:'VF',
+    q:'Vrai ou Faux : Dans <code>pandas.DataFrame({"A":[1,2,3],"B":["x","y"]})</code>, les deux listes peuvent avoir des longueurs différentes.',
+    opts:['✅ Vrai','❌ Faux'],
+    ans:1,
+    expl:'<strong>Faux.</strong> Toutes les listes (colonnes) doivent avoir la <strong>même longueur</strong> — une valeur par ligne.'
+  },
+  {
+    cat:'creation', catLabel:'🗂️ Création DataFrame', type:'Compléter',
+    q:'Complète pour créer un DataFrame avec les colonnes <code>Nom</code> et <code>Note</code> :',
+    code:'df = ps.___________( {"Nom":["Amine","Sana"], "Note":[14,16]} )',
+    opts:['read_csv','DataFrame','create_df','read_excel'],
+    ans:1,
+    expl:'<code>ps.DataFrame({"Id_Colonne1":[...], "Id_ColonneM":[...]})</code> — la fonction est <code>DataFrame()</code>.'
+  },
+
+  // ════════════════════════════
+  // 3. IMPORTATION DES DONNÉES
+  // ════════════════════════════
+  {
+    cat:'donnees', catLabel:'📥 Importation données', type:'QCM',
+    q:'Quelle instruction charge la feuille <code>"STOCK"</code> du fichier <code>produits.xlsx</code> dans <code>df</code> ?',
+    opts:['df = ps.read_excel("produits.xlsx")','df = ps.read_csv("produits.xlsx","STOCK")','df = ps.read_excel("produits.xlsx","STOCK")','df = ps.read_excel("STOCK","produits.xlsx")'],
+    ans:2,
+    expl:'<code>ps.read_excel("Fichier.extension", "Nom_Feuille")</code> — le fichier est en 1er argument, le nom de la feuille en 2ème.'
+  },
+  {
+    cat:'donnees', catLabel:'📥 Importation données', type:'QCM',
+    q:'Le fichier <code>absence.csv</code> a été exporté depuis Access avec le séparateur <code>;</code>. Quelle instruction le charge correctement ?',
+    opts:['df = ps.read_excel("absence.csv", sep=";")','df = ps.read_csv("absence.csv", sep=",")','df = ps.read_csv("absence.csv")','df = ps.read_csv("absence.csv", sep=";")'],
+    ans:3,
+    expl:'<code>ps.read_csv("Fichier.extension", sep="séparateur")</code>. Le séparateur est celui utilisé lors de l\'exportation depuis Access — ici <code>;</code>.'
+  },
+  {
+    cat:'donnees', catLabel:'📥 Importation données', type:'VF',
+    q:'Vrai ou Faux : La fonction <code>read_excel()</code> peut être utilisée pour charger un fichier <code>.csv</code>.',
+    opts:['✅ Vrai','❌ Faux'],
+    ans:1,
+    expl:'<strong>Faux.</strong> <code>read_excel()</code> charge les fichiers <code>.xlsx</code>. Pour un fichier <code>.csv</code>, il faut utiliser <code>read_csv()</code>.'
+  },
+  {
+    cat:'donnees', catLabel:'📥 Importation données', type:'Compléter',
+    q:'Complète pour charger <code>ventes.csv</code> (séparateur virgule) dans <code>V</code> :',
+    code:'V = ps.read_csv("ventes.csv", ___=",")',
+    opts:['separator','delim','sep','split'],
+    ans:2,
+    expl:'<code>ps.read_csv("Fichier.extension", sep="séparateur")</code> — le paramètre du séparateur s\'appelle <code>sep=</code>.'
+  },
+
+  // ════════════════════════════
+  // 4. MANIPULATION
+  // ════════════════════════════
+  {
+    cat:'manipulation', catLabel:'🔧 Manipulation', type:'QCM',
+    q:'Que retourne <code>df.shape</code> pour un DataFrame de 5 lignes et 6 colonnes ?',
+    opts:['30','5','(6, 5)','(5, 6)'],
+    ans:3,
+    expl:'<code>df.shape</code> retourne un tuple <code>(nb_lignes, nb_colonnes)</code> → <code>(5, 6)</code>.'
+  },
+  {
+    cat:'manipulation', catLabel:'🔧 Manipulation', type:'QCM',
+    q:'Que retourne <code>df.size</code> pour un DataFrame de 5 lignes et 6 colonnes ?',
+    opts:['(5, 6)','5','6','30'],
+    ans:3,
+    expl:'<code>df.size</code> retourne le nombre total d\'éléments = lignes × colonnes = 5 × 6 = <strong>30</strong>.'
+  },
+  {
+    cat:'manipulation', catLabel:'🔧 Manipulation', type:'QCM',
+    q:'Quelle méthode affiche les types de données et les informations générales d\'un DataFrame ?',
+    opts:['df.shape','df.columns','df.info()','df.describe()'],
+    ans:2,
+    expl:'<code>df.info()</code> affiche les types de données, le nombre de valeurs non-nulles et l\'utilisation mémoire.'
+  },
+  {
+    cat:'manipulation', catLabel:'🔧 Manipulation', type:'QCM',
+    q:'Comment renommes-tu la colonne <code>"NH retard"</code> en <code>"Retard"</code> et stockes dans <code>df2</code> ?',
+    opts:['df2 = df.rename("NH retard", "Retard")','df2 = df.rename(columns={"NH retard": "Retard"})','df2 = df.columns.rename({"NH retard": "Retard"})','df2 = df["NH retard"].rename("Retard")'],
+    ans:1,
+    expl:'<code>Resultat = df.rename(columns={"NomColonne1": "NouveauNomColonne1", ...})</code>'
+  },
+  {
+    cat:'manipulation', catLabel:'🔧 Manipulation', type:'QCM',
+    q:'Pour supprimer les lignes consécutives d\'index 2, 3 et 4, quelle instruction utilises-tu ?',
+    opts:['df.drop([2, 3, 4])','df.drop(df.index[2:5])','df.drop(df.index[2:4])','df.drop(columns=[2, 3, 4])'],
+    ans:1,
+    expl:'<code>df.drop(df.index[N°Initial : N°Final])</code>. Ici <code>index[2:5]</code> sélectionne les index 2, 3 et 4 (5 est exclu).'
+  },
+  {
+    cat:'manipulation', catLabel:'🔧 Manipulation', type:'QCM',
+    q:'Comment supprimes-tu les colonnes <code>"Date_comm"</code> et <code>"Code_client"</code> d\'un DataFrame ?',
+    opts:['df.drop("Date_comm","Code_client")','df.drop(["Date_comm","Code_client"])','df.drop(columns=["Date_comm","Code_client"])','df.remove(columns=["Date_comm","Code_client"])'],
+    ans:2,
+    expl:'<code>df.drop(columns=["NomColonne1",...,"NomColonneN"])</code> — le paramètre <code>columns=</code> est obligatoire pour supprimer des colonnes.'
+  },
+  {
+    cat:'manipulation', catLabel:'🔧 Manipulation', type:'Compléter',
+    q:'Complète pour supprimer les lignes <strong>non consécutives</strong> d\'index 1 et 3 :',
+    code:'df2 = df.drop(________)',
+    opts:['df.index[1:3]','(1, 3)','[1, 3]','columns=[1, 3]'],
+    ans:2,
+    expl:'<code>df.drop([N°Ligne1,...,N°LigneN])</code> — une liste entre crochets simples pour les lignes non consécutives.'
+  },
+  {
+    cat:'manipulation', catLabel:'🔧 Manipulation', type:'VF',
+    q:'Vrai ou Faux : <code>df.columns</code> affiche les noms de toutes les colonnes du DataFrame.',
+    opts:['✅ Vrai','❌ Faux'],
+    ans:0,
+    expl:'<strong>Vrai.</strong> <code>df.columns</code> retourne un objet Index avec les noms de toutes les colonnes.'
+  },
+
+  // ════════════════════════════
+  // 5. AFFICHAGE
+  // ════════════════════════════
+  {
+    cat:'affichage', catLabel:'👁️ Affichage', type:'QCM',
+    q:'Quelle instruction affiche les <strong>4 premières lignes</strong> du DataFrame <code>df</code> ?',
+    opts:['print(df.first(4))','print(df.head(4))','print(df.top(4))','print(df.loc[0:4])'],
+    ans:1,
+    expl:'<code>print(df.head(n))</code> affiche les <em>n</em> premières lignes du DataFrame.'
+  },
+  {
+    cat:'affichage', catLabel:'👁️ Affichage', type:'QCM',
+    q:'Quelle instruction affiche les <strong>3 dernières lignes</strong> du DataFrame <code>df</code> ?',
+    opts:['print(df.last(3))','print(df.bottom(3))','print(df.tail(3))','print(df.loc[-3:])'],
+    ans:2,
+    expl:'<code>print(df.tail(n))</code> affiche les <em>n</em> dernières lignes du DataFrame.'
+  },
+  {
+    cat:'affichage', catLabel:'👁️ Affichage', type:'QCM',
+    q:'Quelle instruction affiche simultanément les colonnes <code>"Nom"</code> et <code>"Grade"</code> ?',
+    opts:['print(df["Nom","Grade"])','print(df["Nom"]["Grade"])','print(df[["Nom","Grade"]])','print(df.loc["Nom","Grade"])'],
+    ans:2,
+    expl:'Pour afficher plusieurs colonnes : <code>print(df[["Id_Colonne1","Id_Colonne2",...]])</code> — <strong>double crochet</strong> obligatoire.'
+  },
+  {
+    cat:'affichage', catLabel:'👁️ Affichage', type:'VF',
+    q:'Vrai ou Faux : <code>print(df.loc[1:3])</code> affiche les lignes d\'index 1, 2 <strong>et</strong> 3 (borne finale incluse).',
+    opts:['✅ Vrai','❌ Faux'],
+    ans:0,
+    expl:'<strong>Vrai.</strong> Avec <code>print(df.loc[debut:fin])</code>, la borne finale est <strong>incluse</strong> — contrairement au slice Python classique.'
+  },
+  {
+    cat:'affichage', catLabel:'👁️ Affichage', type:'QCM',
+    q:'Comment affiches-tu les lignes d\'index 0, 2 et 4 (non consécutives) ?',
+    opts:['print(df.loc[0:2:4])','print(df.loc[0,2,4])','print(df.loc[[0,2,4]])','print(df[[0,2,4]])'],
+    ans:2,
+    expl:'<code>print(df.loc[[N°Ligne1, N°Ligne2, ...]])</code> — <strong>double crochet</strong> pour les lignes non consécutives.'
+  },
+  {
+    cat:'affichage', catLabel:'👁️ Affichage', type:'QCM',
+    q:'Quelle instruction affiche la valeur à la ligne d\'index 3, colonne <code>"Grade"</code> ?',
+    opts:['print(df["Grade"][3])','print(df.loc["Grade",3])','print(df.loc[3,"Grade"])','print(df[3]["Grade"])'],
+    ans:2,
+    expl:'<code>print(df.loc[N°Ligne, "NomColonne"])</code> — le numéro de ligne en premier, le nom de la colonne en second.'
+  },
+  {
+    cat:'affichage', catLabel:'👁️ Affichage', type:'QCM',
+    q:'Pour afficher les valeurs de la colonne <code>"Moy_T1"</code> aux positions 1 et 2, quelle instruction utilises-tu ?',
+    opts:['print(df.loc["Moy_T1"][1:2])','print(df["Moy_T1"][1:3])','print(df[["Moy_T1"]][1:3])','print(df.loc[1:3,"Moy_T1"])'],
+    ans:1,
+    expl:'<code>print(df["NomColonne"][N°LigneInitial : N°LigneFinal])</code> — la borne finale est exclue (positions 1 et 2 → écrire <code>[1:3]</code>).'
+  },
+  {
+    cat:'affichage', catLabel:'👁️ Affichage', type:'Compléter',
+    q:'Complète pour afficher toute la ligne à l\'index 2 :',
+    code:'print(df.___[2])',
+    opts:['head','tail','loc','iloc'],
+    ans:2,
+    expl:'<code>print(df.loc[N°Ligne])</code> affiche toutes les valeurs de la ligne spécifiée.'
+  },
+
+  // ════════════════════════════
+  // 6. MODIFICATION & AJOUT
+  // ════════════════════════════
+  {
+    cat:'modification', catLabel:'✏️ Modification & Ajout', type:'QCM',
+    q:'Comment modifies-tu la valeur de la cellule à l\'index 4, colonne <code>"Grade"</code> pour la mettre à <code>"A"</code> ?',
+    opts:['df["Grade"][4] = "A"','df.loc["Grade",4] = "A"','df.loc[4,"Grade"] = "A"','df[4]["Grade"] = "A"'],
+    ans:2,
+    expl:'<code>df.loc[N°ligne, "NomColonne"] = Valeur</code> — numéro de ligne puis nom de colonne.'
+  },
+  {
+    cat:'modification', catLabel:'✏️ Modification & Ajout', type:'QCM',
+    q:'Comment ajoutes-tu une ligne entière à l\'index 5 avec les valeurs <code>["E006","Ayari",0,6]</code> ?',
+    opts:['df.append(5,["E006","Ayari",0,6])','df.insert(5,["E006","Ayari",0,6])','df.loc[5] = ["E006","Ayari",0,6]','df[5] = ["E006","Ayari",0,6]'],
+    ans:2,
+    expl:'<code>df.loc[N°ligne] = [Liste_Valeur]</code> — les valeurs sont dans l\'ordre des colonnes du DataFrame.'
+  },
+  {
+    cat:'modification', catLabel:'✏️ Modification & Ajout', type:'QCM',
+    q:'Comment ajoutes-tu une colonne <code>"Penalite"</code> égale à <code>NJ_absence × 50</code> dans le DataFrame <code>df</code> ?',
+    opts:['df.add_col("Penalite", df["NJ_absence"]*50)','df.insert("Penalite", df["NJ_absence"]*50)','df["Penalite"] = df["NJ_absence"] * 50','df.loc[:,"Penalite"] = df["NJ_absence"] * 50'],
+    ans:2,
+    expl:'<code>df["Id_Colonne"] = Valeur (ou Formule)</code> — la formule est calculée automatiquement pour chaque ligne.'
+  },
+  {
+    cat:'modification', catLabel:'✏️ Modification & Ajout', type:'VF',
+    q:'Vrai ou Faux : <code>df.loc[2, "NJ_absence"] = 0</code> modifie uniquement la cellule à la ligne d\'index 2 sans affecter les autres.',
+    opts:['✅ Vrai','❌ Faux'],
+    ans:0,
+    expl:'<strong>Vrai.</strong> <code>df.loc[N°ligne, "NomColonne"] = Valeur</code> cible précisément une seule cellule.'
+  },
+  {
+    cat:'modification', catLabel:'✏️ Modification & Ajout', type:'Compléter',
+    q:'Complète pour ajouter la ligne <code>["E006","Ayari","D",0,6]</code> à l\'index 5 :',
+    code:'df.___[5] = ["E006","Ayari","D",0,6]',
+    opts:['head','tail','loc','iloc'],
+    ans:2,
+    expl:'<code>df.loc[N°ligne] = [Liste_Valeur]</code> — le numéro de ligne doit suivre immédiatement <code>loc</code>.'
+  },
+
+  // ════════════════════════════
+  // 7. NETTOYAGE
+  // ════════════════════════════
+  {
+    cat:'nettoyage', catLabel:'🧹 Nettoyage', type:'QCM',
+    q:'Quelle méthode supprimes-tu pour éliminer les lignes <strong>dupliquées</strong> dans un DataFrame ?',
+    opts:['df.dropna()','df.drop_duplicates()','df.remove_duplicates()','df.unique()'],
+    ans:1,
+    expl:'<code>df.drop_duplicates()</code> supprime les lignes identiques (doublons).'
+  },
+  {
+    cat:'nettoyage', catLabel:'🧹 Nettoyage', type:'QCM',
+    q:'Pour supprimer toutes les <strong>colonnes</strong> contenant des valeurs nulles (NaN), quelle instruction utilises-tu ?',
+    opts:['df.dropna()','df.dropna(axis=0)','df.dropna(axis=1)','df.drop_nan(columns=True)'],
+    ans:2,
+    expl:'<code>df.dropna(axis=1)</code> supprime les colonnes contenant des NaN. Sans paramètre, <code>dropna()</code> supprime les <strong>lignes</strong>.'
+  },
+  {
+    cat:'nettoyage', catLabel:'🧹 Nettoyage', type:'VF',
+    q:'Vrai ou Faux : <code>df.dropna()</code> et <code>df.dropna(axis=0)</code> produisent exactement le même résultat.',
+    opts:['✅ Vrai','❌ Faux'],
+    ans:0,
+    expl:'<strong>Vrai.</strong> La valeur par défaut de <code>axis</code> est <code>0</code>. Les deux suppriment les lignes contenant des valeurs nulles.'
+  },
+
+  // ════════════════════════════
+  // 8. FONCTIONS STATISTIQUES
+  // ════════════════════════════
+  {
+    cat:'statistiques', catLabel:'📊 Fonctions statistiques', type:'QCM',
+    q:'Quelles sont les 5 fonctions statistiques disponibles sur une colonne Pandas ?',
+    opts:['mean, median, mode, std, var','sum, min, max, count, mean','avg, min, max, total, len','sum, min, max, mean, std'],
+    ans:1,
+    expl:'Les 5 fonctions disponibles sont : <code>mean()</code> – <code>min()</code> – <code>max()</code> – <code>sum()</code> – <code>count()</code>.'
+  },
+  {
+    cat:'statistiques', catLabel:'📊 Fonctions statistiques', type:'QCM',
+    q:'Quelle instruction calcule la <strong>moyenne</strong> de la colonne <code>"NJ absence"</code> du DataFrame <code>A</code> ?',
+    opts:['A["NJ absence"].average()','A["NJ absence"].mean()','A.mean("NJ absence")','mean(A["NJ absence"])'],
+    ans:1,
+    expl:'<code>df["NomColonne"].mean()</code> — les fonctions statistiques s\'appellent directement sur une colonne.'
+  },
+  {
+    cat:'statistiques', catLabel:'📊 Fonctions statistiques', type:'QCM',
+    q:'Comment calcules-tu la somme des absences <strong>par Grade</strong> avec groupby ?',
+    opts:['A["NJ absence"].sum(groupby="Grade")','A.groupby("Grade").sum()','A.groupby(["Grade"])["NJ absence"].sum()','A.sum(group=["Grade"])'],
+    ans:2,
+    expl:'<code>df.groupby(["Id_Colonne"])["NomColonne"].NomFonction()</code> → ici : <code>A.groupby(["Grade"])["NJ absence"].sum()</code>.'
+  },
+  {
+    cat:'statistiques', catLabel:'📊 Fonctions statistiques', type:'Compléter',
+    q:'Complète pour compter le nombre de valeurs non-nulles dans la colonne <code>"Code_Empl"</code> :',
+    code:'print(A["Code_Empl"].______())',
+    opts:['sum','size','count','len'],
+    ans:2,
+    expl:'<code>df["NomColonne"].count()</code> retourne le nombre de valeurs non-nulles dans la colonne.'
+  },
+  {
+    cat:'statistiques', catLabel:'📊 Fonctions statistiques', type:'VF',
+    q:'Vrai ou Faux : <code>A.groupby(["Grade"])["NJ absence"].min()</code> retourne la valeur minimale d\'absence pour chaque grade.',
+    opts:['✅ Vrai','❌ Faux'],
+    ans:0,
+    expl:'<strong>Vrai.</strong> <code>groupby(["Col"])</code> regroupe les données, puis <code>["NomColonne"].min()</code> calcule le minimum par groupe.'
+  },
+
+  // ════════════════════════════
+  // 9. FILTRAGE / CONDITIONS
+  // ════════════════════════════
+  {
+    cat:'filtrage', catLabel:'🔍 Conditions & Filtrage', type:'QCM',
+    q:'Comment affiches-tu uniquement les lignes où <code>NJ absence > 5</code> ?',
+    opts:['A.filter("NJ absence" > 5)','A[A["NJ absence"] > 5]','A.loc["NJ absence" > 5]','A[NJ_absence > 5]'],
+    ans:1,
+    expl:'<code>df[ df["NomColonne"] OperateurComparaison Valeur ]</code> — la condition est placée entre les crochets du DataFrame.'
+  },
+  {
+    cat:'filtrage', catLabel:'🔍 Conditions & Filtrage', type:'QCM',
+    q:'Quels opérateurs de comparaison peux-tu utiliser dans les filtres Pandas ?',
+    opts:['== != < > <= >= et in','== != < > <= >= et isin','== != < > <= >= et contains','== != < > <= >= et like'],
+    ans:1,
+    expl:'Les opérateurs disponibles sont : <code>==</code>, <code>&lt;</code>, <code>&lt;=</code>, <code>&gt;</code>, <code>&gt;=</code>, <code>!=</code> et <code>isin</code>.'
+  },
+  {
+    cat:'filtrage', catLabel:'🔍 Conditions & Filtrage', type:'QCM',
+    q:'Comment filtres-tu les lignes où <code>Grade == "A"</code> <strong>ET</strong> <code>NH retard > 2</code> ?',
+    opts:['A[A["Grade"]=="A" & A["NH retard"]>2]','A[A["Grade"]=="A" and A["NH retard"]>2]','A[(A["Grade"]=="A") & (A["NH retard"]>2)]','A[(A["Grade"]=="A") and (A["NH retard"]>2)]'],
+    ans:2,
+    expl:'Chaque condition entre <code>( )</code>, opérateur ET logique : <code>&</code> (et non <code>and</code>).'
+  },
+  {
+    cat:'filtrage', catLabel:'🔍 Conditions & Filtrage', type:'QCM',
+    q:'Quel opérateur représente le <strong>OU logique</strong> dans les filtres Pandas ?',
+    opts:['&&','or','||','|'],
+    ans:3,
+    expl:'<code>|</code> = OU logique (au moins une condition vraie). <code>&</code> = ET logique (toutes les conditions vraies).'
+  },
+  {
+    cat:'filtrage', catLabel:'🔍 Conditions & Filtrage', type:'QCM',
+    q:'Comment filtres-tu les lignes dont la <code>Classe</code> est <code>"4EG1"</code> ou <code>"4EG2"</code> avec <code>isin</code> ?',
+    opts:['df[df["Classe"].isin("4EG1","4EG2")]','df[df["Classe"].isin(["4EG1","4EG2"])]','df[df.isin("Classe",["4EG1","4EG2"])]','df[df["Classe"] in ["4EG1","4EG2"]]'],
+    ans:1,
+    expl:'<code>df[df["NomColonne"].isin(["val1","val2"])]</code> — la liste est passée entre crochets à <code>isin()</code>.'
+  },
+  {
+    cat:'filtrage', catLabel:'🔍 Conditions & Filtrage', type:'Compléter',
+    q:'Complète l\'opérateur pour afficher les lignes de Grade <code>"A"</code> <strong>OU</strong> de Grade <code>"B"</code> :',
+    code:'A[ (A["Grade"]=="A") ___ (A["Grade"]=="B") ]',
+    opts:['&','or','|','||'],
+    ans:2,
+    expl:'<code>|</code> est le OU logique dans Pandas — vérifie qu\'au moins une des conditions est vraie.'
+  },
+  {
+    cat:'filtrage', catLabel:'🔍 Conditions & Filtrage', type:'VF',
+    q:'Vrai ou Faux : Dans un filtre à deux conditions, chaque condition doit être entourée de parenthèses <code>( )</code> lors de l\'utilisation de <code>&</code> ou <code>|</code>.',
+    opts:['✅ Vrai','❌ Faux'],
+    ans:0,
+    expl:'<strong>Vrai.</strong> Exemple correct : <code>df[(df["Grade"]=="A") & (df["NJ absence"]>5)]</code>. Sans parenthèses, Python lève une erreur de priorité d\'opérateurs.'
+  },
+
+  // ════════════════════════════
+  // 10. TRI
+  // ════════════════════════════
+  {
+    cat:'tri', catLabel:'↕️ Tri', type:'QCM',
+    q:'Comment tries-tu <code>A</code> par <code>"NJ absence"</code> en ordre <strong>décroissant</strong> et stockes dans <code>B</code> ?',
+    opts:['B = A.sort_values(by=["NJ absence"], ascending=[True])','B = A.sort_values(by=["NJ absence"], ascending=[False])','B = A.sort(["NJ absence"], reverse=True)','B = A.order(by="NJ absence", desc=True)'],
+    ans:1,
+    expl:'<code>df.sort_values(by=["NomColonne"], ascending=[True/False])</code>. <code>False</code> = ordre décroissant.'
+  },
+  {
+    cat:'tri', catLabel:'↕️ Tri', type:'QCM',
+    q:'Comment tries-tu par <code>"Grade"</code> croissant puis par <code>"NJ absence"</code> décroissant ?',
+    opts:['A.sort_values(by=["Grade","NJ absence"], ascending=False)','A.sort_values(by=["Grade","NJ absence"], ascending=[True,True])','A.sort_values(by=["Grade","NJ absence"], ascending=[True,False])','A.sort("Grade","NJ absence", True, False)'],
+    ans:2,
+    expl:'<code>sort_values(by=["Col1","Col2"], ascending=[True,False])</code> — une valeur <code>ascending</code> par colonne de tri.'
+  },
+  {
+    cat:'tri', catLabel:'↕️ Tri', type:'VF',
+    q:'Vrai ou Faux : Après <code>B = A.sort_values(by=["Prenom"], ascending=[True])</code>, les index originaux du DataFrame <code>A</code> sont perdus.',
+    opts:['✅ Vrai','❌ Faux'],
+    ans:1,
+    expl:'<strong>Faux.</strong> <code>sort_values()</code> réordonne les lignes mais <strong>conserve les index originaux</strong>.'
+  },
+  {
+    cat:'tri', catLabel:'↕️ Tri', type:'Compléter',
+    q:'Complète le paramètre pour trier par <code>"Prix_Unit"</code> en ordre <strong>croissant</strong> :',
+    code:'B = df.sort_values(by=["Prix_Unit"], ___=[True])',
+    opts:['order','reverse','asc','ascending'],
+    ans:3,
+    expl:'<code>sort_values(by=["NomColonne"], ascending=[True/False])</code> — le paramètre est <code>ascending=</code>.'
+  },
+
+  // ════════════════════════════
+  // 11. GRAPHIQUES
+  // ════════════════════════════
+  {
+    cat:'graphiques', catLabel:'📈 Graphiques', type:'QCM',
+    q:'Quelle instruction crée un graphique à <strong>barres</strong> avec <code>x="Code_Empl"</code>, <code>y="NJ absence"</code>, titre <code>"Absence"</code>, couleur <code>blue</code> ?',
+    opts:['df.plot(kind="bar", x="Code_Empl", y="NJ absence", color="blue")','df.bar(x="Code_Empl", y="NJ absence", color="blue")','df.plot.bar(x="Code_Empl", y="NJ absence", title="Absence", color="blue")','df.chart.bar(x="Code_Empl", y="NJ absence")'],
+    ans:2,
+    expl:'<code>df.plot.bar(x="NomColAbscisse", y="NomColOrdonnée", title="Titre", color="Couleur")</code>.'
+  },
+  {
+    cat:'graphiques', catLabel:'📈 Graphiques', type:'QCM',
+    q:'Quelle instruction crée un graphique en <strong>courbe</strong> rouge avec <code>x="Vendeur"</code>, <code>y="CA"</code>, titre <code>"Ventes"</code> ?',
+    opts:['df.plot(kind="line", x="Vendeur", y="CA", color="red")','df.line(x="Vendeur", y="CA", color="red")','df.plot.line(x="Vendeur", y="CA", title="Ventes", color="red")','df.plot_line(x="Vendeur", y="CA")'],
+    ans:2,
+    expl:'<code>df.plot.line(x="NomColAbscisse", y="NomColOrdonnée", title="Titre", color="Couleur")</code>.'
+  },
+  {
+    cat:'graphiques', catLabel:'📈 Graphiques', type:'QCM',
+    q:'Quelle instruction affiche le graphique après <code>df.plot.bar(...)</code> ?',
+    opts:['df.show()','plt.display()','plt.show()','plt.render()'],
+    ans:2,
+    expl:'<code>plt.show()</code> — l\'alias <code>plt</code> vient de <code>import matplotlib.pyplot as plt</code>.'
+  },
+  {
+    cat:'graphiques', catLabel:'📈 Graphiques', type:'VF',
+    q:'Vrai ou Faux : <code>df.plot.bar()</code> et <code>df.plot.line()</code> partagent les mêmes paramètres : <code>x</code>, <code>y</code>, <code>title</code> et <code>color</code>.',
+    opts:['✅ Vrai','❌ Faux'],
+    ans:0,
+    expl:'<strong>Vrai.</strong> Les deux méthodes utilisent exactement les mêmes paramètres — seul le type de rendu change (barres vs courbe).'
+  },
+  {
+    cat:'graphiques', catLabel:'📈 Graphiques', type:'Compléter',
+    q:'Complète pour créer un graphique en <strong>courbe</strong> verte et l\'afficher :',
+    code:'df.plot.____(x="Vendeur", y="CA", title="Ventes", color="green")\nplt.show()',
+    opts:['bar','chart','line','curve'],
+    ans:2,
+    expl:'<code>df.plot.line()</code> crée une courbe. <code>df.plot.bar()</code> crée des barres.'
+  }
+];
+
+
+// ══════════════════════════════════════════════════════════════
+// CONFIG
+// ══════════════════════════════════════════════════════════════
+const CAT_COLORS = {
+  import:'#2E86DE', creation:'#7C3AED', donnees:'#2E86DE',
+  manipulation:'#E07B29', affichage:'#00C896', modification:'#E07B29',
+  nettoyage:'#D93838', statistiques:'#2E86DE', filtrage:'#7C3AED',
+  tri:'#E07B29', graphiques:'#00C896'
+};
+const TYPE_LABELS = { QCM:'QCM', VF:'Vrai / Faux', Compléter:'Compléter le code' };
+const KEYS = ['A','B','C','D'];
+
+// ══════════════════════════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════════════════════════
+let questions=[], current=0, score=0, correct=0, wrong=0, skipped=0, answered=false, results=[];
+let selCats=['all'];
+
+// ══════════════════════════════════════════════════════════════
+// CATEGORY FILTER
+// ══════════════════════════════════════════════════════════════
+document.querySelectorAll('.cf').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    const cat=btn.dataset.cat;
+    if(cat==='all'){
+      selCats=['all'];
+      document.querySelectorAll('.cf').forEach(b=>b.classList.remove('on'));
+      btn.classList.add('on');
+    } else {
+      document.querySelector('.cf-all').classList.remove('on');
+      selCats=selCats.filter(c=>c!=='all');
+      if(btn.classList.contains('on')){
+        btn.classList.remove('on');
+        selCats=selCats.filter(c=>c!==cat);
+        if(!selCats.length){selCats=['all'];document.querySelector('.cf-all').classList.add('on');}
+      } else {
+        btn.classList.add('on');
+        selCats.push(cat);
+      }
+    }
+    document.getElementById('st-total').textContent=getFiltered().length;
+  });
+});
+
+function getFiltered(){
+  if(selCats.includes('all')) return [...BANK];
+  return BANK.filter(q=>selCats.includes(q.cat));
+}
+
+function shuffle(arr){
+  const a=[...arr];
+  for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
+  return a;
+}
+
+// ══════════════════════════════════════════════════════════════
+// START
+// ══════════════════════════════════════════════════════════════
+document.getElementById('btn-start').addEventListener('click',()=>{
+  questions=shuffle(getFiltered());
+  if(!questions.length){alert('Sélectionne au moins une catégorie !');return;}
+  current=0;score=0;correct=0;wrong=0;skipped=0;results=[];
+  document.getElementById('start-screen').style.display='none';
+  document.getElementById('score-screen').classList.remove('show');
+  document.getElementById('qarea').style.display='block';
+  renderQ();
+});
+
+document.getElementById('btn-restart').addEventListener('click',()=>{
+  document.getElementById('score-screen').classList.remove('show');
+  document.getElementById('qarea').style.display='none';
+  document.getElementById('start-screen').style.display='block';
+  document.getElementById('st-total').textContent=getFiltered().length;
+});
+
+// ══════════════════════════════════════════════════════════════
+// RENDER
+// ══════════════════════════════════════════════════════════════
+function renderQ(){
+  if(current>=questions.length){showScore();return;}
+  answered=false;
+  const q=questions[current];
+  document.getElementById('pbar').style.width=(current/questions.length*100)+'%';
+  document.getElementById('q-num').textContent=`Question ${current+1} / ${questions.length}`;
+  document.getElementById('score-pill').textContent=score+' pts';
+
+  const col=CAT_COLORS[q.cat]||'var(--mint)';
+  ['qcard-cat','qcard-type','qcard-idx'].forEach(id=>{
+    const el=document.getElementById(id);
+    el.style.background=col+'18'; el.style.color=col;
+  });
+  document.getElementById('qcard-cat').textContent=q.catLabel;
+  document.getElementById('qcard-type').textContent=TYPE_LABELS[q.type]||q.type;
+  document.getElementById('qcard-idx').textContent=`${current+1} / ${questions.length}`;
+
+  document.getElementById('q-text').innerHTML=q.q;
+
+  const codeEl=document.getElementById('q-code');
+  if(q.code){codeEl.innerHTML=hlCode(q.code);codeEl.style.display='block';}
+  else codeEl.style.display='none';
+
+  const optsEl=document.getElementById('q-opts');
+  optsEl.innerHTML='';
+  q.opts.forEach((opt,i)=>{
+    const btn=document.createElement('button');
+    btn.className='opt';
+    btn.innerHTML=`<span class="opt-k">${KEYS[i]}</span><span class="opt-t">${opt}</span>`;
+    btn.dataset.idx=i;
+    btn.addEventListener('click',()=>checkAns(i));
+    optsEl.appendChild(btn);
+  });
+
+  const fb=document.getElementById('q-fb');
+  fb.className='qfb'; fb.innerHTML='';
+  document.getElementById('btn-next').classList.remove('show');
+  document.getElementById('btn-skip').style.display='inline-flex';
+
+  const card=document.getElementById('qcard');
+  card.style.animation='none'; void card.offsetWidth; card.style.animation='slideIn .3s ease';
+}
+
+function hlCode(code){
+  var r=code.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  r=r.replace(/\b(import|from|as|True|False|None)\b/g,'<span class=\'kw\'>$1</span>');
+  r=r.replace(/(___+)/g,'<span class=\'blank\'>$1</span>');
+  r=r.replace(/"([^"]*)"/g,function(_,p){return '<span class=\'st\'>&quot;'+p+'&quot;</span>';});
+  r=r.replace(/\b(\d+\.?\d*)\b/g,'<span class=\'nm\'>$1</span>');
+  return r;
+}
+
+// ══════════════════════════════════════════════════════════════
+// CHECK
+// ══════════════════════════════════════════════════════════════
+function checkAns(idx){
+  if(answered) return;
+  answered=true;
+  const q=questions[current];
+  document.querySelectorAll('.opt').forEach(b=>b.disabled=true);
+  const opts=document.querySelectorAll('.opt');
+  const ok=idx===q.ans;
+  opts[idx].classList.add(ok?'correct':'wrong');
+  if(!ok) opts[q.ans].classList.add('reveal');
+  if(ok){correct++;score+=10;}else wrong++;
+  results.push({q:q.q,catLabel:q.catLabel,ok,expl:q.expl,chose:q.opts[idx],correct_ans:q.opts[q.ans]});
+  const fb=document.getElementById('q-fb');
+  fb.className='qfb show '+(ok?'qfb-ok':'qfb-ko');
+  fb.innerHTML=(ok?'✅ <strong>Bonne réponse !</strong> ':'❌ <strong>Incorrect.</strong> ')+q.expl;
+  document.getElementById('btn-next').classList.add('show');
+  document.getElementById('btn-skip').style.display='none';
+  document.getElementById('score-pill').textContent=score+' pts';
+}
+
+document.getElementById('btn-next').addEventListener('click',()=>{current++;renderQ();});
+document.getElementById('btn-skip').addEventListener('click',()=>{
+  if(answered) return;
+  const q=questions[current];
+  skipped++;
+  results.push({q:q.q,catLabel:q.catLabel,ok:null,expl:q.expl,chose:'—',correct_ans:q.opts[q.ans]});
+  current++;renderQ();
+});
+
+// ══════════════════════════════════════════════════════════════
+// SCORE
+// ══════════════════════════════════════════════════════════════
+function showScore(){
+  document.getElementById('pbar').style.width='100%';
+  document.getElementById('qarea').style.display='none';
+  const panel=document.getElementById('score-screen');
+  panel.classList.add('show');
+  const total=questions.length;
+  const pct=total>0?Math.round(correct/total*100):0;
+  document.getElementById('sc-pct').textContent=pct+'%';
+  document.getElementById('sc-ok').textContent=correct;
+  document.getElementById('sc-ko').textContent=wrong;
+  document.getElementById('sc-sk').textContent=skipped;
+  const col=pct>=70?'var(--mint)':pct>=50?'var(--orange)':'var(--red)';
+  const ring=document.getElementById('score-ring');
+  ring.style.borderColor=col;
+  document.getElementById('sc-pct').style.color=col;
+  const msgs=[
+    [90,'🏆 Excellent !','Maîtrise parfaite de l\'annexe — prêt(e) pour l\'examen !'],
+    [70,'🎯 Très bien !','Bonne maîtrise — revois les quelques points manqués.'],
+    [50,'📚 Bien !','Des bases solides — continue à réviser les syntaxes.'],
+    [0,'💪 Continue !','Relis le cours et retente le quiz !']
+  ];
+  const [,msg,sub]=msgs.find(([m])=>pct>=m);
+  document.getElementById('sc-msg').textContent=msg;
+  document.getElementById('sc-sub').textContent=sub;
+  const list=document.getElementById('rv-list');
+  list.innerHTML=results.map(r=>{
+    const ico=r.ok===true?'✅':r.ok===false?'❌':'⏭️';
+    const body=r.ok!==true?`<div class="rv-bd">${r.expl}${r.ok===false?` <br><span style="opacity:.65;font-size:.75rem">Ta réponse : <code>${strip(r.chose)}</code></span>`:''}</div>`:'';
+    return `<div class="rv-item"><div class="rv-hd"><span class="rv-ico">${ico}</span><span class="rv-q">${strip(r.q)} <span style="opacity:.45;font-size:.73rem">[${r.catLabel}]</span></span></div>${body}</div>`;
+  }).join('');
+}
+function strip(s){return s?s.replace(/<[^>]+>/g,''):''; }
+
+// ══════════════════════════════════════════════════════════════
+// KEYBOARD
+// ══════════════════════════════════════════════════════════════
+document.addEventListener('keydown',e=>{
+  if(document.getElementById('qarea').style.display==='none') return;
+  if(!answered){
+    const m={a:0,b:1,c:2,d:3,'1':0,'2':1,'3':2,'4':3};
+    const i=m[e.key.toLowerCase()];
+    if(i!==undefined) document.querySelectorAll('.opt')[i]?.click();
+    if(e.key==='Escape') document.getElementById('btn-skip').click();
+  } else {
+    if(e.key==='Enter'||e.key===' ') document.getElementById('btn-next').click();
+  }
+});
+
+// INIT
+document.getElementById('st-total').textContent=BANK.length;
+</script>
+</body>
+</html>

@@ -1,0 +1,1166 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pandas — Aide Pédagogique 2024/2025</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Sora:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#09192E;--navyM:#0F2040;--navyL:#1A3A5C;
+  --mint:#00C896;--orange:#E07B29;--red:#D93838;--blue:#2E86DE;
+  --white:#F4F7FA;--gray:#64748B;--lightG:#CBD5E1;
+  --cbg:#0B1120;--cc:#607B96;--ckw:#C792EA;--cstr:#F78C6C;--cfn:#82AAFF;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--navy);color:var(--white);font-family:'Sora',sans-serif;min-height:100vh;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;background:linear-gradient(rgba(0,200,150,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(0,200,150,.03) 1px,transparent 1px);background-size:48px 48px;pointer-events:none;z-index:0}
+
+/* ── IMPORT BAR ── */
+.ibar{position:sticky;top:0;z-index:100;background:rgba(9,25,46,.97);backdrop-filter:blur(20px);border-bottom:1px solid rgba(0,200,150,.2);padding:10px 20px;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
+.ibar-lbl{font-size:.67rem;font-weight:700;color:var(--gray);letter-spacing:.1em;text-transform:uppercase;white-space:nowrap}
+.iopts{display:flex;border:1px solid rgba(255,255,255,.12);border-radius:8px;overflow:hidden}
+.iopt{padding:7px 15px;background:transparent;border:none;cursor:pointer;font-family:'JetBrains Mono',monospace;font-size:.74rem;font-weight:700;color:var(--lightG);transition:all .2s;white-space:nowrap}
+.iopt:not(:last-child){border-right:1px solid rgba(255,255,255,.12)}
+.iopt.on{background:var(--mint);color:var(--navy)}
+.iopt:not(.on):hover{background:rgba(0,200,150,.1);color:var(--mint)}
+.ibar-ex{font-family:'JetBrains Mono',monospace;font-size:.73rem;background:rgba(0,200,150,.08);border:1px solid rgba(0,200,150,.22);border-radius:6px;padding:4px 13px;color:var(--mint)}
+
+/* ── HERO ── */
+.hero{position:relative;padding:44px 24px 28px;text-align:center;z-index:1;max-width:780px;margin:0 auto}
+.badge{display:inline-flex;align-items:center;gap:6px;background:rgba(0,200,150,.1);border:1px solid rgba(0,200,150,.25);border-radius:40px;padding:4px 15px;font-size:.68rem;font-weight:700;letter-spacing:.12em;color:var(--mint);text-transform:uppercase;margin-bottom:14px}
+h1{font-size:clamp(1.5rem,3.8vw,2.6rem);font-weight:800;line-height:1.1;margin-bottom:9px}
+h1 span{color:var(--mint)}
+.hero p{color:var(--lightG);font-size:.86rem;max-width:490px;margin:0 auto;line-height:1.7;font-weight:300}
+
+/* ── MAIN ── */
+main{position:relative;z-index:1;max-width:1040px;margin:0 auto;padding:24px 16px 68px}
+
+/* ── CATEGORY ── */
+.cat{margin-bottom:6px;border:1px solid rgba(255,255,255,.07);border-radius:13px;overflow:hidden}
+.cat-hd{display:flex;align-items:stretch;cursor:pointer;user-select:none;background:var(--navyM)}
+.cat-num{background:var(--mint);color:var(--navy);font-weight:800;font-size:.8rem;padding:0 14px;display:flex;align-items:center;flex-shrink:0}
+.cat-title{flex:1;padding:12px 16px;font-size:1rem;font-weight:700;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.cat-icon{font-size:1.1rem}
+.cat-arrow{font-size:.82rem;color:var(--gray);transition:transform .22s;flex-shrink:0}
+.cat.open .cat-arrow{transform:rotate(90deg)}
+.cat-body{display:none;padding:18px;background:rgba(15,32,64,.6);border-top:1px solid rgba(0,200,150,.1);gap:16px;flex-direction:column}
+.cat.open .cat-body{display:flex}
+
+/* ── CARD ── */
+.card{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:11px;padding:16px;transition:border-color .2s}
+.card:hover{border-color:rgba(0,200,150,.18)}
+.card-ttl{font-size:.7rem;font-weight:700;color:var(--mint);text-transform:uppercase;letter-spacing:.1em;margin-bottom:10px}
+
+/* ── ANNEXE BADGE ── */
+.ann{display:inline-flex;align-items:center;gap:5px;font-size:.63rem;font-weight:700;background:rgba(124,58,237,.15);border:1px solid rgba(124,58,237,.3);color:#c4b5fd;padding:3px 9px;border-radius:5px;margin-bottom:12px}
+
+/* ── SYNTAX REF ── */
+.syn{display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.05)}
+.syn:last-child{border-bottom:none}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--mint);flex-shrink:0;margin-top:7px}
+.syn-txt{font-size:.8rem;color:var(--lightG);line-height:1.65;flex:1}
+.syn-txt code{font-family:'JetBrains Mono',monospace;font-size:.76rem;background:rgba(0,200,150,.08);color:var(--mint);padding:1px 6px;border-radius:4px}
+
+/* ── CODE BLOCK ── */
+.cb{background:var(--cbg);border:1px solid rgba(255,255,255,.07);border-radius:10px;overflow:hidden;font-family:'JetBrains Mono',monospace;font-size:.78rem;line-height:1.8}
+.cb-hd{display:flex;align-items:center;justify-content:space-between;padding:6px 13px;background:rgba(255,255,255,.04);border-bottom:1px solid rgba(255,255,255,.06)}
+.dots{display:flex;gap:5px}
+.dots span{width:8px;height:8px;border-radius:50%}
+.dots span:nth-child(1){background:#ff5f57}.dots span:nth-child(2){background:#ffbd2e}.dots span:nth-child(3){background:#28ca41}
+.lbl{font-size:.67rem;color:var(--gray);font-style:italic}
+.cb-body{padding:15px 18px;overflow-x:auto;white-space:pre}
+/* syntax tokens */
+.kw{color:var(--ckw)}.fn{color:var(--cfn)}.st{color:var(--cstr)}.cm{color:var(--cc);font-style:italic}.nm{color:#F78C6C}.kw2{color:#89DDFF}
+.al{color:var(--mint);font-weight:700}
+@keyframes flash{0%{background:rgba(0,200,150,.32);border-radius:3px}100%{background:transparent}}
+.al.fl{animation:flash .4s ease}
+
+/* ── TABLE ── */
+.t{width:100%;border-collapse:collapse;font-size:.77rem;font-family:'JetBrains Mono',monospace}
+.t th{background:var(--navyL);color:var(--mint);padding:6px 10px;text-align:center;font-weight:700;border:1px solid rgba(255,255,255,.08)}
+.t td{padding:5px 10px;text-align:center;border:1px solid rgba(255,255,255,.06);color:var(--lightG)}
+.t tr:nth-child(even) td{background:rgba(255,255,255,.025)}
+.t tr:hover td{background:rgba(0,200,150,.06)}
+.ix{color:var(--gray);font-weight:700}
+tr.HL td{background:rgba(0,200,150,.13)!important;color:var(--mint)!important}
+tr.HIDE{display:none}
+
+/* ── 2-COL ── */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:640px){.g2{grid-template-columns:1fr}}
+
+/* ── ALERT ── */
+.alt{display:flex;gap:8px;align-items:flex-start;padding:9px 13px;border-radius:8px;font-size:.79rem;line-height:1.6}
+.aw{background:rgba(224,123,41,.1);border:1px solid rgba(224,123,41,.28)}
+.ag{background:rgba(0,200,150,.07);border:1px solid rgba(0,200,150,.22)}
+.ab2{background:rgba(46,134,222,.1);border:1px solid rgba(46,134,222,.28)}
+.ai{font-size:.9rem;flex-shrink:0;margin-top:1px}
+.aw .at{color:#fbc47a}.ag .at{color:#6ee7b0}.ab2 .at{color:#93c5fd}
+
+/* ── TABS ── */
+.tabs{display:flex;border-bottom:2px solid rgba(255,255,255,.07);margin-bottom:14px;flex-wrap:wrap}
+.tb{padding:7px 14px;background:transparent;border:none;cursor:pointer;font-family:'Sora',sans-serif;font-size:.77rem;font-weight:600;color:var(--gray);border-bottom:2px solid transparent;margin-bottom:-2px;transition:all .2s}
+.tb.on{color:var(--mint);border-bottom-color:var(--mint)}
+.tb:hover:not(.on){color:var(--lightG)}
+.tp{display:none}.tp.on{display:block}
+
+/* ── OUTPUT ── */
+.out{background:rgba(0,200,150,.06);border:1px solid rgba(0,200,150,.18);border-left:4px solid var(--mint);border-radius:0 9px 9px 0;padding:10px 14px;font-family:'JetBrains Mono',monospace;font-size:.77rem;color:var(--lightG);line-height:1.85}
+.olbl{font-size:.63rem;font-weight:700;color:var(--mint);text-transform:uppercase;letter-spacing:.1em;margin-bottom:5px}
+
+/* ── FILTER BTNS ── */
+.fbtns{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:11px}
+.fb{padding:5px 12px;border-radius:20px;border:1px solid rgba(255,255,255,.13);background:transparent;cursor:pointer;font-family:'JetBrains Mono',monospace;font-size:.72rem;font-weight:700;color:var(--lightG);transition:all .2s}
+.fb:hover{border-color:var(--mint);color:var(--mint)}
+.FA{background:rgba(0,200,150,.15)!important;border-color:var(--mint)!important;color:var(--mint)!important}
+.FB{background:rgba(46,134,222,.18)!important;border-color:#7EC8E3!important;color:#7EC8E3!important}
+.FC{background:rgba(224,123,41,.18)!important;border-color:#fbc47a!important;color:#fbc47a!important}
+
+/* ── IMPORT ROWS (cat 0) ── */
+.irow{display:flex;align-items:center;gap:11px;padding:10px 13px;border-radius:9px;cursor:pointer;border:2px solid transparent;background:rgba(255,255,255,.03);margin-bottom:7px;transition:all .2s}
+.irow:hover{background:rgba(0,200,150,.05)}
+.irow.SEL{background:rgba(0,200,150,.1);border-color:var(--mint)}
+.irow-n{width:21px;height:21px;background:var(--navyL);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.67rem;font-weight:700;color:var(--mint);flex-shrink:0}
+.irow.SEL .irow-n{background:var(--mint);color:var(--navy)}
+.irow-code{font-family:'JetBrains Mono',monospace;font-size:.86rem;font-weight:700;margin-bottom:3px}
+.irow-desc{font-size:.72rem;color:var(--gray)}
+.irow.SEL .irow-desc{color:var(--mint)}
+
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:var(--navy)}
+::-webkit-scrollbar-thumb{background:rgba(0,200,150,.3);border-radius:3px}
+@keyframes fu{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.cat{animation:fu .35s ease both}
+.cat:nth-child(1){animation-delay:.04s}.cat:nth-child(2){animation-delay:.08s}.cat:nth-child(3){animation-delay:.12s}
+.cat:nth-child(4){animation-delay:.16s}.cat:nth-child(5){animation-delay:.20s}.cat:nth-child(6){animation-delay:.24s}
+.cat:nth-child(7){animation-delay:.28s}.cat:nth-child(8){animation-delay:.32s}.cat:nth-child(9){animation-delay:.36s}
+.footer{text-align:center;padding:28px 20px;color:var(--gray);font-size:.73rem;border-top:1px solid rgba(255,255,255,.06);position:relative;z-index:1}
+</style>
+</head>
+<body>
+
+<!-- BARRE STICKY -->
+<div class="ibar">
+  <span class="ibar-lbl">Méthode d'importation :</span>
+  <div class="iopts">
+    <button class="iopt on"  onclick="setM(0)" id="opt0">import pandas</button>
+    <button class="iopt"     onclick="setM(1)" id="opt1">import pandas as ps</button>
+    <button class="iopt"     onclick="setM(2)" id="opt2">from pandas import *</button>
+  </div>
+  <div class="ibar-ex" id="ibar-ex">pandas.read_csv(...)</div>
+</div>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="badge">📋 Aide Pédagogique Officielle 2024/2025</div>
+  <h1>Bibliothèque <span>Pandas</span><br>4ème Économie & Gestion</h1>
+  <p>Toutes les syntaxes organisées par catégorie. Sélectionne la méthode d'importation pour que tout le code se mette à jour.</p>
+</div>
+
+<main>
+
+<!-- ══════════════════════════════════════════
+  CAT 0 — IMPORTATION DE LA BIBLIOTHÈQUE
+══════════════════════════════════════════ -->
+<div class="cat open">
+  <div class="cat-hd" onclick="tog(this)">
+    <div class="cat-num">0</div>
+    <div class="cat-title"><span><span class="cat-icon">📦</span> Importation de la bibliothèque pandas</span><span class="cat-arrow">›</span></div>
+  </div>
+  <div class="cat-body">
+
+    <!-- 3 méthodes cliquables -->
+    <div id="irow0" class="irow SEL" onclick="setM(0)">
+      <div class="irow-n">1</div>
+      <div>
+        <div class="irow-code"><span class="kw">import</span> pandas</div>
+        <div class="irow-desc">→ Préfixe <strong>pandas.</strong> &nbsp;|&nbsp; Appel : <code style="font-family:'JetBrains Mono',monospace;font-size:.75rem">pandas.read_csv(...)</code></div>
+      </div>
+    </div>
+    <div id="irow1" class="irow" onclick="setM(1)">
+      <div class="irow-n">2</div>
+      <div>
+        <div class="irow-code"><span class="kw">import</span> pandas <span class="kw">as</span> <span class="al">ps</span></div>
+        <div class="irow-desc">→ Préfixe <strong>ps.</strong> &nbsp;|&nbsp; Appel : <code style="font-family:'JetBrains Mono',monospace;font-size:.75rem">ps.read_csv(...)</code></div>
+      </div>
+    </div>
+    <div id="irow2" class="irow" onclick="setM(2)">
+      <div class="irow-n">3</div>
+      <div>
+        <div class="irow-code"><span class="kw">from</span> pandas <span class="kw">import</span> *</div>
+        <div class="irow-desc">→ <em>Aucun préfixe</em> — appel direct : <code style="font-family:'JetBrains Mono',monospace;font-size:.75rem">read_csv(...)</code></div>
+      </div>
+    </div>
+
+    <div class="alt aw" style="margin-top:2px">
+      <span class="ai">⚠️</span>
+      <div class="at">Être <strong>cohérent dans tout le script</strong> : si on importe avec <code>import pandas as ps</code>, toutes les fonctions utilisent <code>ps.</code></div>
+    </div>
+
+    <div class="card">
+      <div class="card-ttl">▶️ Exemple de script avec la méthode sélectionnée</div>
+      <div class="cb"><div class="cb-hd"><div class="dots"><span></span><span></span><span></span></div><span class="lbl">Script.py</span></div>
+        <div class="cb-body" id="c0"></div>
+      </div>
+    </div>
+
+    <!-- Matplotlib toujours pareil -->
+    <div class="card">
+      <div class="card-ttl">📊 Importation de Matplotlib (ne change jamais)</div>
+      <div class="cb"><div class="cb-hd"><div class="dots"><span></span><span></span><span></span></div></div>
+        <div class="cb-body"><span class="kw">import</span> matplotlib.pyplot <span class="kw">as</span> <span class="kw2">plt</span>
+<span class="cm"># plt = alias_matplotlib → utilisé dans plt.show()</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+  CAT 1 — CRÉATION D'UN DATAFRAME
+══════════════════════════════════════════ -->
+<div class="cat open">
+  <div class="cat-hd" onclick="tog(this)">
+    <div class="cat-num">1</div>
+    <div class="cat-title"><span><span class="cat-icon">🗂️</span> Création d'un DataFrame</span><span class="cat-arrow">›</span></div>
+  </div>
+  <div class="cat-body">
+
+    <!-- Syntaxe officielle exacte -->
+    <div class="card">
+      <div class="card-ttl">Syntaxe officielle</div>
+      <div class="syn"><div class="dot"></div>
+        <div class="syn-txt"><code id="s-create">pandas.DataFrame({"Id_Colonne1":["Val1",…,"ValN"],…,"Id_ColonneM":[Val1,…,ValN]})</code></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-ttl">Exemple concret</div>
+      <div class="cb"><div class="cb-hd"><div class="dots"><span></span><span></span><span></span></div><span class="lbl">Script1.py</span></div>
+        <div class="cb-body" id="c-create"></div>
+      </div>
+      <div class="olbl" style="margin-top:12px">📋 Résultat</div>
+      <div style="overflow-x:auto;margin-top:6px">
+        <table class="t"><thead><tr><th></th><th>Ville</th><th>Cotiere</th><th>Population</th></tr></thead>
+          <tbody>
+            <tr><td class="ix">0</td><td>Kef</td><td>False</td><td>243156</td></tr>
+            <tr><td class="ix">1</td><td>Sousse</td><td>True</td><td>439243</td></tr>
+            <tr><td class="ix">2</td><td>Beja</td><td>False</td><td>303032</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+  CAT 2 — IMPORTATION DES DONNÉES
+══════════════════════════════════════════ -->
+<div class="cat open">
+  <div class="cat-hd" onclick="tog(this)">
+    <div class="cat-num">2</div>
+    <div class="cat-title"><span><span class="cat-icon">📥</span> Importation des données dans un DataFrame</span><span class="cat-arrow">›</span></div>
+  </div>
+  <div class="cat-body">
+
+    <div class="card">
+      <div class="card-ttl">Syntaxes officielles</div>
+      <div class="syn"><div class="dot"></div><div class="syn-txt"><code id="s-excel">pandas.read_excel("Chemin/Nom_Fichier.extension", "Nom_Feuille")</code></div></div>
+      <div class="syn"><div class="dot"></div><div class="syn-txt"><code id="s-csv">pandas.read_csv("Chemin/Nom_Fichier.extension", sep="séparateur")</code></div></div>
+    </div>
+
+    <div class="card">
+      <div class="tabs">
+        <button class="tb on" onclick="tab('imp','excel',this)">📗 read_excel()</button>
+        <button class="tb"    onclick="tab('imp','csv',  this)">📄 read_csv()</button>
+      </div>
+
+      <div class="tp on" id="imp-excel">
+        <div class="cb"><div class="cb-hd"><div class="dots"><span></span><span></span><span></span></div><span class="lbl">Script1.py</span></div>
+          <div class="cb-body" id="c-excel"></div></div>
+        <div class="olbl" style="margin-top:12px">📋 df — absence.xlsx</div>
+        <div style="overflow-x:auto;margin-top:6px">
+          <table class="t"><thead><tr><th></th><th>Code_Empl</th><th>Nom</th><th>Prenom</th><th>Grade</th><th>NH retard</th><th>NJ absence</th></tr></thead>
+            <tbody>
+              <tr><td class="ix">0</td><td>E001</td><td>Ben salah</td><td>Arbi</td><td>A</td><td>1</td><td>0.00</td></tr>
+              <tr><td class="ix">1</td><td>E002</td><td>Dridi</td><td>Kawther</td><td>B</td><td>10</td><td>2.50</td></tr>
+              <tr><td class="ix">2</td><td>E003</td><td>Jandoubi</td><td>Issam</td><td>A</td><td>3</td><td>5.00</td></tr>
+              <tr><td class="ix">3</td><td>E004</td><td>Hadhri</td><td>Ilham</td><td>B</td><td>0</td><td>15.00</td></tr>
+              <tr><td class="ix">4</td><td>E005</td><td>Salhi</td><td>Majdi</td><td>C</td><td>0</td><td>7.00</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="tp" id="imp-csv">
+        <div class="alt aw" style="margin-bottom:12px">
+          <span class="ai">⚠️</span><div class="at">Le séparateur dépend du paramètre choisi lors de l'exportation depuis Access : <code>";"</code> (point-virgule) ou <code>","</code> (virgule)</div>
+        </div>
+        <div class="cb"><div class="cb-hd"><div class="dots"><span></span><span></span><span></span></div><span class="lbl">Script2.py</span></div>
+          <div class="cb-body" id="c-csv"></div></div>
+        <div class="g2" style="margin-top:12px">
+          <div><div class="olbl">absence.csv — exporté depuis Access</div>
+            <div class="out">"Code_Empl"<span style="color:var(--orange)">;</span>"Nom"<span style="color:var(--orange)">;</span>...<br>"E001"<span style="color:var(--orange)">;</span>"Ben salah"...<br><span style="color:var(--gray)">→ sep=<span style="color:var(--orange)">";"</span></span></div>
+          </div>
+          <div><div class="olbl">COMMANDE.csv — exporté depuis Access</div>
+            <div class="out">"Num_comm"<span style="color:var(--mint)">,</span>"Date_comm"<span style="color:var(--mint)">,</span>...<br>"00100/2021"<span style="color:var(--mint)">,</span>...<br><span style="color:var(--gray)">→ sep=<span style="color:var(--mint)">","</span></span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+  CAT 3 — MANIPULATION D'UN DATAFRAME
+══════════════════════════════════════════ -->
+<div class="cat open">
+  <div class="cat-hd" onclick="tog(this)">
+    <div class="cat-num">3</div>
+    <div class="cat-title"><span><span class="cat-icon">🔧</span> Manipulation d'un DataFrame</span><span class="cat-arrow">›</span></div>
+  </div>
+  <div class="cat-body">
+
+    <div class="card">
+      <div class="card-ttl">Syntaxes officielles</div>
+      <div class="syn"><div class="dot"></div><div class="syn-txt">Dimensions : <code>IdDataFrame.shape</code> &nbsp;ou&nbsp; <code>print(IdDataFrame.shape)</code></div></div>
+      <div class="syn"><div class="dot"></div><div class="syn-txt">Nombre d'éléments : <code>IdDataFrame.size</code> &nbsp;ou&nbsp; <code>print(IdDataFrame.size)</code></div></div>
+      <div class="syn"><div class="dot"></div><div class="syn-txt">Informations : <code>IdDataFrame.info()</code> &nbsp;ou&nbsp; <code>print(IdDataFrame.info())</code></div></div>
+      <div class="syn"><div class="dot"></div><div class="syn-txt">Noms des colonnes : <code>IdDataFrame.columns</code> &nbsp;ou&nbsp; <code>print(IdDataFrame.columns)</code></div></div>
+      <div class="syn"><div class="dot"></div><div class="syn-txt">Renommage : <code>Resultat = IdDataFrame.rename(columns={"NomColonne1": "NouveauNom1", …})</code></div></div>
+      <div class="syn"><div class="dot"></div><div class="syn-txt">Suppression de lignes : <code>Resultat = IdDataFrame.drop([N°Ligne1, …, N°LigneN])</code></div></div>
+      <div class="syn"><div class="dot"></div><div class="syn-txt">Suppression de lignes consécutives : <code>Resultat = IdDataFrame.drop(IdDataFrame.index[N°LigneInitial : N°LigneFinal])</code></div></div>
+      <div class="syn"><div class="dot"></div><div class="syn-txt">Suppression de colonnes : <code>Resultat = IdDataFrame.drop(columns=["NomColonne1", …, "NomColonneN"])</code></div></div>
+    </div>
+
+    <div class="card">
+      <div class="tabs">
+        <button class="tb on"  onclick="tab('man','info',  this)">📊 Info / Shape</button>
+        <button class="tb"     onclick="tab('man','rename', this)">🔤 rename()</button>
+        <button class="tb"     onclick="tab('man','droprow',this)">🗑️ drop() lignes</button>
+        <button class="tb"     onclick="tab('man','dropcol',this)">🗑️ drop() colonnes</button>
+      </div>
+
+      <!-- Info -->
+      <div class="tp on" id="man-info">
+        <div class="cb"><div class="cb-hd"><div class="dots"><span></span><span></span><span></span></div><span class="lbl">Script2.py — Q1 à Q5</span></div>
+          <div class="cb-body" id="c-info"></div></div>
+        <div class="g2" style="margin-top:12px">
+          <div>
+            <div class="olbl">df.shape</div><div class="out">(5, 3)<br><span style="color:var(--gray);font-size:.7rem">5 lignes × 3 colonnes</span></div>
+            <div class="olbl" style="margin-top:9px">df.size</div><div class="out">15 &nbsp;<span style="color:var(--gray);font-size:.7rem">(5×3)</span></div>
+          </div>
+          <div><div class="olbl">df.columns</div>
+            <div class="out">Index(['Num_comm',<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'Date_comm',<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'Code_client'],<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;dtype='object')</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Rename -->
+      <div class="tp" id="man-rename">
+        <div class="cb"><div class="cb-hd"><div class="dots"><span></span><span></span><span></span></div><span class="lbl">rename() — Syntaxe officielle</span></div>
+          <div class="cb-body">
+<span class="cm"># Resultat = IdDataFrame.rename(columns={"NomCol1":"NouveauNom1","NomCol2":"NouveauNom2"})</span>
+df2 = df.<span class="fn">rename</span>(columns={<span class="st">"Num_comm"</span>: <span class="st">"Commande"</span>, <span class="st">"Code_client"</span>: <span class="st">"Client"</span>})
+<span class="fn">print</span>(df2)</div>
+        </div>
+        <div class="g2" style="margin-top:12px">
+          <div><div class="olbl">Avant</div>
+            <div style="overflow-x:auto;margin-top:6px"><table class="t">
+              <thead><tr><th></th><th style="color:var(--orange)">Num_comm</th><th>Date_comm</th><th style="color:var(--orange)">Code_client</th></tr></thead>
+              <tbody>
+                <tr><td class="ix">0</td><td>00100/2021</td><td>12/1/2021</td><td>M0070</td></tr>
+                <tr><td class="ix">1</td><td>00100/2022</td><td>2/1/2022</td><td>SB007</td></tr>
+              </tbody>
+            </table></div>
+          </div>
+          <div><div class="olbl">Après rename()</div>
+            <div style="overflow-x:auto;margin-top:6px"><table class="t">
+              <thead><tr><th></th><th style="color:var(--mint)">Commande ✨</th><th>Date_comm</th><th style="color:var(--mint)">Client ✨</th></tr></thead>
+              <tbody>
+                <tr><td class="ix">0</td><td>00100/2021</td><td>12/1/2021</td><td>M0070</td></tr>
+                <tr><td class="ix">1</td><td>00100/2022</td><td>2/1/2022</td><td>SB007</td></tr>
+              </tbody>
+            </table></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Drop lignes -->
+      <div class="tp" id="man-droprow">
+        <div class="cb"><div class="cb-hd"><div class="dots"><span></span><span></span><span></span></div><span class="lbl">drop() — Syntaxes officielles</span></div>
+          <div class="cb-body">
+<span class="cm"># ① Lignes non consécutives</span>
+<span class="cm"># Resultat = IdDataFrame.drop([N°Ligne1, …, N°LigneN])</span>
+df2 = df.<span class="fn">drop</span>([<span class="nm">1</span>, <span class="nm">3</span>])
+
+<span class="cm"># ② Lignes consécutives</span>
+<span class="cm"># Resultat = IdDataFrame.drop(IdDataFrame.index[N°Initial : N°Final])</span>
+df2 = df.<span class="fn">drop</span>(df.<span class="fn">index</span>[<span class="nm">2</span>:<span class="nm">4</span>])
+<span class="cm">#                              ↑ début   ↑ fin (exclus)</span></div>
+        </div>
+        <div class="alt ag" style="margin-top:10px">
+          <span class="ai">💡</span><div class="at">Le résultat est stocké dans une nouvelle variable. <code>df</code> original non modifié sauf si <code>df = df.drop(...)</code></div>
+        </div>
+        <div class="g2" style="margin-top:12px">
+          <div><div class="olbl">df.drop([1, 3])</div>
+            <div style="overflow-x:auto;margin-top:6px"><table class="t">
+              <thead><tr><th></th><th>Code_Empl</th><th>Nom</th><th>NJ absence</th></tr></thead>
+              <tbody>
+                <tr><td class="ix">0</td><td>E001</td><td>Ben salah</td><td>0.00</td></tr>
+                <tr style="opacity:.3"><td class="ix" style="color:var(--red)">1❌</td><td style="text-decoration:line-through;color:var(--red)">E002</td><td style="text-decoration:line-through;color:var(--red)">Dridi</td><td style="text-decoration:line-through;color:var(--red)">2.50</td></tr>
+                <tr><td class="ix">2</td><td>E003</td><td>Jandoubi</td><td>5.00</td></tr>
+                <tr style="opacity:.3"><td class="ix" style="color:var(--red)">3❌</td><td style="text-decoration:line-through;color:var(--red)">E004</td><td style="text-decoration:line-through;color:var(--red)">Hadhri</td><td style="text-decoration:line-through;color:var(--red)">15.00</td></tr>
+                <tr><td class="ix">4</td><td>E005</td><td>Salhi</td><td>7.00</td></tr>
+              </tbody>
+            </table></div>
+          </div>
+          <div><div class="olbl">df.drop(df.index[2:4])</div>
+            <div style="overflow-x:auto;margin-top:6px"><table class="t">
+              <thead><tr><th></th><th>Code_Empl</th><th>Nom</th><th>NJ absence</th></tr></thead>
+              <tbody>
+                <tr><td class="ix">0</td><td>E001</td><td>Ben salah</td><td>0.00</td></tr>
+                <tr><td class="ix">1</td><td>E002</td><td>Dridi</td><td>2.50</td></tr>
+                <tr style="opacity:.3"><td class="ix" style="color:var(--red)">2❌</td><td style="text-decoration:line-through;color:var(--red)">E003</td><td style="text-decoration:line-through;color:var(--red)">Jandoubi</td><td style="text-decoration:line-through;color:var(--red)">5.00</td></tr>
+                <tr style="opacity:.3"><td class="ix" style="color:var(--red)">3❌</td><td style="text-decoration:line-through;color:var(--red)">E004</td><td style="text-decoration:line-through;color:var(--red)">Hadhri</td><td style="text-decoration:line-through;color:var(--red)">15.00</td></tr>
+                <tr><td class="ix">4</td><td>E005</td><td>Salhi</td><td>7.00</td></tr>
+              </tbody>
+            </table></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Drop colonnes -->
+      <div class="tp" id="man-dropcol">
+        <div class="cb"><div class="cb-hd"><div class="dots"><span></span><span></span><span></span></div><span class="lbl">drop(columns=) — Syntaxe officielle</span></div>
+          <div class="cb-body">
+<span class="cm"># Resultat = IdDataFrame.drop(columns=["NomColonne1",…,"NomColonneN"])</span>
+df2 = df.<span class="fn">drop</span>(columns=[<span class="st">"Date_comm"</span>])
+
+<span class="cm"># Supprimer plusieurs colonnes :</span>
+df2 = df.<span class="fn">drop</span>(columns=[<span class="st">"Date_comm"</span>, <span class="st">"Code_client"</span>])</div>
+        </div>
+        <div class="g2" style="margin-top:12px">
+          <div><div class="olbl">Avant</div>
+            <div style="overflow-x:auto;margin-top:6px"><table class="t">
+              <thead><tr><th></th><th>Num_comm</th><th style="color:var(--orange)">Date_comm</th><th>Code_client</th></tr></thead>
+              <tbody><tr><td class="ix">0</td><td>00100/2021</td><td style="color:var(--orange)">12/1/2021</td><td>M0070</td></tr><tr><td class="ix">1</td><td>00100/2022</td><td style="color:var(--orange)">2/1/2022</td><td>SB007</td></tr></tbody>
+            </table></div>
+          </div>
+          <div><div class="olbl">Après drop(columns=["Date_comm"])</div>
+            <div style="overflow-x:auto;margin-top:6px"><table class="t">
+              <thead><tr><th></th><th>Num_comm</th><th style="color:var(--mint)">Code_client</th></tr></thead>
+              <tbody><tr><td class="ix">0</td><td>00100/2021</td><td>M0070</td></tr><tr><td class="ix">1</td><td>00100/2022</td><td>SB007</td></tr></tbody>
+            </table></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+  CAT 4 — AFFICHAGE DES DONNÉES
+══════════════════════════════════════════ -->
+<div class="cat open" id="cat4">
+  <div class="cat-hd" onclick="tog(this)">
+    <div class="cat-num">4</div>
+    <div class="cat-title"><span><span class="cat-icon">👁️</span> Affichage des données d'un DataFrame</span><span class="cat-arrow">›</span></div>
+  </div>
+  <div class="cat-body">
+
+    <div class="card">
+      <div class="card-ttl">Syntaxes officielles</div>
+      <div class="syn"><div class="dot"></div><div class="syn-txt">Tout le DataFrame : <code>IdDataFrame</code> &nbsp;ou&nbsp; <code>print(IdDataFrame)</code></div></div>
+      <div class="syn"><div class="dot"></div><div class="syn-txt">Une colonne : <code>IdDataFrame["NomColonne"]</code></div></div>
+      <div class="syn"><div class="dot"></div><div class="syn-txt">Plusieurs colonnes : <code>IdDataFrame[["Id_Colonne1","Id_Colonne2",…]]</code></div></div>
+      <div class="syn"><div class="dot"></div><div class="syn-txt">Valeurs d'une colonne entre positions : <code>IdDataFrame["NomColonne"][N°LigneInitial : N°LigneFinal]</code></div></div>
+      <div class="syn"><div class="dot"></div><div class="syn-txt">Une ligne : <code>IdDataFrame.loc[N°Ligne]</code></div></div>
+      <div class="syn"><div class="dot"></div><div class="syn-txt">n premières lignes : <code>IdDataFrame.head(n)</code></div></div>
+      <div class="syn"><div class="dot"></div><div class="syn-txt">n dernières lignes : <code>IdDataFrame.tail(n)</code></div></div>
+      <div class="syn"><div class="dot"></div><div class="syn-txt">Lignes consécutives : <code>IdDataFrame.loc[N°LigneInitial : N°LigneFinal]</code></div></div>
+      <div class="syn"><div class="dot"></div><div class="syn-txt">Lignes non consécutives : <code>IdDataFrame.loc[[N°Ligne1, N°Ligne2, …]]</code></div></div>
+      <div class="syn"><div class="dot"></div><div class="syn-txt">Une cellule : <code>IdDataFrame.loc[N°Ligne, "NomColonne"]</code></div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-ttl">▶️ Démo interactive — absence.xlsx</div>
+      <div class="fbtns">
+        <button class="fb FA" onclick="disp('all',this)">Tout df</button>
+        <button class="fb"    onclick="disp('c1', this)">df["NJ absence"]</button>
+        <button class="fb"    onclick="disp('mc', this)">df[["Nom","NJ absence"]]</button>
+        <button class="fb"    onclick="disp('col_slice',this)">df["NJ absence"][1:3]</button>
+        <button class="fb"    onclick="disp('h2', this)">df.head(2)</button>
+        <button class="fb"    onclick="disp('t3', this)">df.tail(3)</button>
+        <button class="fb"    onclick="disp('loc1',this)">df.loc[2]</button>
+        <button class="fb"    onclick="disp('locr',this)">df.loc[1:3]</button>
+        <button class="fb"    onclick="disp('locnc',this)">df.loc[[0,2,4]]</button>
+        <button class="fb"    onclick="disp('cell',this)">df.loc[3,"Grade"]</button>
+      </div>
+      <div id="d-info" class="out" style="margin-bottom:10px;font-size:.76rem">print(df)  →  Tout le contenu</div>
+      <div style="overflow-x:auto">
+        <table class="t">
+          <thead><tr><th></th><th id="h-c">Code_Empl</th><th id="h-n">Nom</th><th id="h-p">Prenom</th><th id="h-g">Grade</th><th id="h-nh">NH retard</th><th id="h-nj">NJ absence</th></tr></thead>
+          <tbody>
+            <tr id="r0"><td class="ix">0</td><td>E001</td><td>Ben salah</td><td>Arbi</td><td>A</td><td>1</td><td>0.00</td></tr>
+            <tr id="r1"><td class="ix">1</td><td>E002</td><td>Dridi</td><td>Kawther</td><td>B</td><td>10</td><td>2.50</td></tr>
+            <tr id="r2"><td class="ix">2</td><td>E003</td><td>Jandoubi</td><td>Issam</td><td>A</td><td>3</td><td>5.00</td></tr>
+            <tr id="r3"><td class="ix">3</td><td>E004</td><td>Hadhri</td><td>Ilham</td><td>B</td><td>0</td><td>15.00</td></tr>
+            <tr id="r4"><td class="ix">4</td><td>E005</td><td>Salhi</td><td>Majdi</td><td>C</td><td>0</td><td>7.00</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+  CAT 5 — MODIFICATION ET AJOUT
+══════════════════════════════════════════ -->
+<div class="cat open">
+  <div class="cat-hd" onclick="tog(this)">
+    <div class="cat-num">5</div>
+    <div class="cat-title"><span><span class="cat-icon">✏️</span> Modification et ajout des données dans un DataFrame</span><span class="cat-arrow">›</span></div>
+  </div>
+  <div class="cat-body">
+
+    <div class="card">
+      <div class="card-ttl">Syntaxes officielles</div>
+      <div class="syn"><div class="dot"></div><div class="syn-txt">Modifier une cellule : <code>IdDataFrame.loc[N°ligne, "NomColonne"] = Valeur (ou Formule)</code></div></div>
+      <div class="syn"><div class="dot"></div><div class="syn-txt">Modifier/Ajouter une ligne entière : <code>IdDataFrame.loc[N°ligne] = [Liste_Valeur]</code></div></div>
+      <div class="syn"><div class="dot"></div><div class="syn-txt">Ajouter une colonne : <code>IdDataFrame["Id_Colonne"] = Valeur (ou Formule)</code></div></div>
+    </div>
+
+    <div class="card">
+      <div class="tabs">
+        <button class="tb on" onclick="tab('mod','cell',  this)">✏️ Cellule</button>
+        <button class="tb"    onclick="tab('mod','ligne',  this)">➕ Ligne</button>
+        <button class="tb"    onclick="tab('mod','colonne',this)">➕ Colonne</button>
+      </div>
+
+      <!-- Cellule -->
+      <div class="tp on" id="mod-cell">
+        <div class="cb"><div class="cb-hd"><div class="dots"><span></span><span></span><span></span></div><span class="lbl">Modification d'une cellule</span></div>
+          <div class="cb-body">
+<span class="cm"># IdDataFrame.loc[N°ligne, "NomColonne"] = Valeur</span>
+<span class="cm"># Modifier la cellule : ligne index 4, colonne "Grade" → "D"</span>
+df.<span class="fn">loc</span>[<span class="nm">4</span>, <span class="st">"Grade"</span>] = <span class="st">"D"</span>
+<span class="cm">#      ↑      ↑         ↑</span>
+<span class="cm">#   index 4  colonne  nouvelle valeur (index 0 = 1ère ligne)</span></div>
+        </div>
+        <div style="overflow-x:auto;margin-top:12px">
+          <table class="t"><thead><tr><th></th><th>Code_Empl</th><th>Prenom</th><th>Grade</th></tr></thead>
+            <tbody>
+              <tr><td class="ix">0</td><td>E001</td><td>Arbi</td><td>A</td></tr>
+              <tr><td class="ix">1</td><td>E002</td><td>Kawther</td><td>B</td></tr>
+              <tr><td class="ix">2</td><td>E003</td><td>Issam</td><td>A</td></tr>
+              <tr><td class="ix">3</td><td>E004</td><td>Ilham</td><td>B</td></tr>
+              <tr class="HL"><td class="ix">4</td><td>E005</td><td>Majdi</td><td>D ✏️</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Ligne -->
+      <div class="tp" id="mod-ligne">
+        <div class="cb"><div class="cb-hd"><div class="dots"><span></span><span></span><span></span></div><span class="lbl">Ajout d'une ligne</span></div>
+          <div class="cb-body">
+<span class="cm"># IdDataFrame.loc[N°ligne] = [Liste_Valeur]</span>
+<span class="cm"># Ajouter une ligne à l'index 5</span>
+df.<span class="fn">loc</span>[<span class="nm">5</span>] = [<span class="st">"E006"</span>, <span class="st">"Ayari"</span>, <span class="st">"Mohamed"</span>, <span class="st">"D"</span>, <span class="nm">0</span>, <span class="nm">6</span>]
+<span class="cm">#      ↑   ↑ valeurs dans l'ordre des colonnes du DataFrame</span>
+<span class="cm">#   index 5 = nouvelle ligne (6ème ligne)</span></div>
+        </div>
+        <div style="overflow-x:auto;margin-top:12px">
+          <table class="t"><thead><tr><th></th><th>Code_Empl</th><th>Nom</th><th>Prenom</th><th>Grade</th><th>NH retard</th><th>NJ absence</th></tr></thead>
+            <tbody>
+              <tr><td class="ix">0</td><td>E001</td><td>Ben salah</td><td>Arbi</td><td>A</td><td>1</td><td>0.00</td></tr>
+              <tr><td class="ix">1</td><td>E002</td><td>Dridi</td><td>Kawther</td><td>B</td><td>10</td><td>2.50</td></tr>
+              <tr><td class="ix">2</td><td>E003</td><td>Jandoubi</td><td>Issam</td><td>A</td><td>3</td><td>5.00</td></tr>
+              <tr><td class="ix">3</td><td>E004</td><td>Hadhri</td><td>Ilham</td><td>B</td><td>0</td><td>15.00</td></tr>
+              <tr><td class="ix">4</td><td>E005</td><td>Salhi</td><td>Majdi</td><td>C</td><td>0</td><td>7.00</td></tr>
+              <tr class="HL"><td class="ix">5</td><td>E006</td><td>Ayari</td><td>Mohamed</td><td>D</td><td>0</td><td>6</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Colonne -->
+      <div class="tp" id="mod-colonne">
+        <div class="cb"><div class="cb-hd"><div class="dots"><span></span><span></span><span></span></div><span class="lbl">Ajout de colonnes</span></div>
+          <div class="cb-body">
+<span class="cm"># IdDataFrame["Id_Colonne"] = Valeur (ou Formule)</span>
+
+<span class="cm"># Valeur fixe (même valeur pour toutes les lignes)</span>
+df[<span class="st">"Prime"</span>] = [<span class="nm">0</span>, <span class="nm">120</span>, <span class="nm">0</span>, <span class="nm">150</span>, <span class="nm">200</span>, <span class="nm">130</span>]
+
+<span class="cm"># Formule (calcul basé sur une autre colonne)</span>
+df[<span class="st">"Absence"</span>] = df[<span class="st">"NJ absence"</span>] * <span class="nm">8</span>
+<span class="cm">#   ↑ Valeur calculée automatiquement pour chaque ligne</span></div>
+        </div>
+        <div style="overflow-x:auto;margin-top:12px">
+          <table class="t"><thead><tr><th></th><th>Code_Empl</th><th>NJ absence</th><th style="color:var(--mint)">Prime ✨</th><th style="color:var(--mint)">Absence ✨</th></tr></thead>
+            <tbody>
+              <tr><td class="ix">0</td><td>E001</td><td>0.00</td><td style="color:var(--mint)">0</td><td style="color:var(--mint)">0.0</td></tr>
+              <tr><td class="ix">1</td><td>E002</td><td>2.50</td><td style="color:var(--mint)">120</td><td style="color:var(--mint)">20.0</td></tr>
+              <tr><td class="ix">2</td><td>E003</td><td>5.00</td><td style="color:var(--mint)">0</td><td style="color:var(--mint)">40.0</td></tr>
+              <tr><td class="ix">3</td><td>E004</td><td>15.00</td><td style="color:var(--mint)">150</td><td style="color:var(--mint)">120.0</td></tr>
+              <tr><td class="ix">4</td><td>E005</td><td>7.00</td><td style="color:var(--mint)">200</td><td style="color:var(--mint)">56.0</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+  CAT 6 — NETTOYAGE
+══════════════════════════════════════════ -->
+<div class="cat open">
+  <div class="cat-hd" onclick="tog(this)">
+    <div class="cat-num">6</div>
+    <div class="cat-title"><span><span class="cat-icon">🧹</span> Nettoyage d'un DataFrame</span><span class="cat-arrow">›</span></div>
+  </div>
+  <div class="cat-body">
+
+    <div class="card">
+      <div class="card-ttl">Syntaxes officielles</div>
+      <div class="syn"><div class="dot"></div><div class="syn-txt">Suppression des doublons : <code>IdDataFrame.drop_duplicates()</code></div></div>
+      <div class="syn"><div class="dot"></div><div class="syn-txt">Suppression de toutes les <strong>lignes</strong> contenant des valeurs nulles : <code>IdDataFrame.dropna()</code></div></div>
+      <div class="syn"><div class="dot"></div><div class="syn-txt">Suppression de toutes les <strong>colonnes</strong> contenant des valeurs nulles : <code>IdDataFrame.dropna(axis=1)</code></div></div>
+    </div>
+
+    <div class="card">
+      <div class="cb"><div class="cb-hd"><div class="dots"><span></span><span></span><span></span></div><span class="lbl">Script4.py</span></div>
+        <div class="cb-body" id="c-clean"></div>
+      </div>
+      <div class="g2" style="margin-top:12px">
+        <div class="card"><div class="card-ttl">Avant nettoyage</div>
+          <div style="overflow-x:auto"><table class="t"><thead><tr><th></th><th>Code_Empl</th><th>Nom</th><th>NJ absence</th></tr></thead>
+            <tbody>
+              <tr><td class="ix">0</td><td>E001</td><td>Ben salah</td><td>0.00</td></tr>
+              <tr style="background:rgba(217,56,56,.1)"><td class="ix" style="color:var(--red)">1</td><td style="color:var(--red)">E001</td><td style="color:var(--red)">Ben salah</td><td style="color:var(--red)">0.00</td></tr>
+              <tr><td class="ix">2</td><td>E002</td><td style="color:var(--orange)">NaN</td><td>2.50</td></tr>
+              <tr><td class="ix">3</td><td>E003</td><td>Jandoubi</td><td>5.00</td></tr>
+            </tbody>
+          </table></div>
+          <div style="font-size:.68rem;color:var(--gray);margin-top:5px">🔴 Doublon ligne 1 &nbsp;|&nbsp; 🟠 NaN ligne 2</div>
+        </div>
+        <div class="card"><div class="card-ttl">Après nettoyage</div>
+          <div style="overflow-x:auto"><table class="t"><thead><tr><th></th><th>Code_Empl</th><th>Nom</th><th>NJ absence</th></tr></thead>
+            <tbody>
+              <tr><td class="ix">0</td><td>E001</td><td>Ben salah</td><td>0.00</td></tr>
+              <tr><td class="ix">3</td><td>E003</td><td>Jandoubi</td><td>5.00</td></tr>
+            </tbody>
+          </table></div>
+          <div style="font-size:.68rem;color:var(--mint);margin-top:5px">✅ Doublon et lignes nulles supprimés</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+  CAT 7 — FONCTIONS STATISTIQUES
+══════════════════════════════════════════ -->
+<div class="cat open">
+  <div class="cat-hd" onclick="tog(this)">
+    <div class="cat-num">7</div>
+    <div class="cat-title"><span><span class="cat-icon">📊</span> Les fonctions statistiques</span><span class="cat-arrow">›</span></div>
+  </div>
+  <div class="cat-body">
+
+    <div class="card">
+      <div class="card-ttl">Syntaxes officielles</div>
+      <div class="syn"><div class="dot"></div><div class="syn-txt">Fonctions disponibles : <code>mean()</code> — <code>min()</code> — <code>max()</code> — <code>sum()</code> — <code>count()</code></div></div>
+      <div class="syn"><div class="dot"></div><div class="syn-txt">N.B. avec groupby : <code>IdDataFrame.groupby(["Id_Colonne"]).NomFonction()</code></div></div>
+    </div>
+
+    <div class="card">
+      <div class="cb"><div class="cb-hd"><div class="dots"><span></span><span></span><span></span></div><span class="lbl">Script5.py — Q2 à Q7</span></div>
+        <div class="cb-body" id="c-stat"></div>
+      </div>
+      <div class="g2" style="margin-top:12px">
+        <div>
+          <div class="olbl">Résultats</div>
+          <div style="overflow-x:auto;margin-top:6px">
+            <table class="t"><thead><tr><th>Fonction</th><th>Code</th><th>Résultat</th></tr></thead>
+              <tbody>
+                <tr><td><span class="fn" style="font-size:.76rem">mean()</span></td><td style="font-size:.72rem">A["NJ absence"].mean()</td><td style="color:var(--mint)">5.9</td></tr>
+                <tr><td><span class="fn" style="font-size:.76rem">min()</span></td><td style="font-size:.72rem">A["NJ absence"].min()</td><td style="color:var(--blue)">0.0</td></tr>
+                <tr><td><span class="fn" style="font-size:.76rem">max()</span></td><td style="font-size:.72rem">A["NJ absence"].max()</td><td style="color:var(--orange)">15.0</td></tr>
+                <tr><td><span class="fn" style="font-size:.76rem">sum()</span></td><td style="font-size:.72rem">A["NJ absence"].sum()</td><td style="color:var(--mint)">29.5</td></tr>
+                <tr><td><span class="fn" style="font-size:.76rem">count()</span></td><td style="font-size:.72rem">A["Code_Empl"].count()</td><td>5</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div>
+          <div class="olbl">groupby(["Grade"])["NJ absence"].sum()</div>
+          <div class="out" style="margin-top:6px">Grade<br>A &nbsp;&nbsp;&nbsp; <span style="color:var(--mint)">5.0</span><br>B &nbsp;&nbsp;&nbsp; <span style="color:var(--mint)">17.5</span><br>C &nbsp;&nbsp;&nbsp; <span style="color:var(--mint)">7.0</span><br><span style="color:var(--gray);font-size:.7rem">Name: NJ absence, dtype: float64</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+  CAT 8 — AFFICHAGE SELON CONDITIONS
+══════════════════════════════════════════ -->
+<div class="cat open" id="cat8">
+  <div class="cat-hd" onclick="tog(this)">
+    <div class="cat-num">8</div>
+    <div class="cat-title"><span><span class="cat-icon">🔍</span> Affichage selon une ou plusieurs conditions</span><span class="cat-arrow">›</span></div>
+  </div>
+  <div class="cat-body">
+
+    <div class="card">
+      <div class="card-ttl">Syntaxes officielles</div>
+      <div class="syn"><div class="dot"></div><div class="syn-txt">Une condition : <code>IdDataFrame[ IdDataFrame["NomColonne"] OperateurComparaison Valeur ]</code></div></div>
+      <div class="syn"><div class="dot"></div><div class="syn-txt">Plusieurs conditions : <code>IdDataFrame[ (IdDataFrame["NomCol"] Op Val) OperateurLogique (IdDataFrame["NomCol"] Op Val) ]</code></div></div>
+    </div>
+
+    <div class="g2">
+      <div class="card"><div class="card-ttl">Opérateurs de comparaison</div>
+        <div style="overflow-x:auto"><table class="t">
+          <thead><tr><th>Opérateur</th><th>Signification</th></tr></thead>
+          <tbody>
+            <tr><td><span class="fn">==</span></td><td>Égal à</td></tr>
+            <tr><td><span class="fn">&lt;</span></td><td>Inférieur</td></tr>
+            <tr><td><span class="fn">&lt;=</span></td><td>Inférieur ou égal</td></tr>
+            <tr><td><span class="fn">&gt;</span></td><td>Supérieur</td></tr>
+            <tr><td><span class="fn">&gt;=</span></td><td>Supérieur ou égal</td></tr>
+            <tr><td><span class="fn">!=</span></td><td>Différent de</td></tr>
+            <tr><td><span class="fn">isin</span></td><td>Appartient à une liste</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+      <div class="card"><div class="card-ttl">Opérateurs logiques</div>
+        <div style="overflow-x:auto"><table class="t">
+          <thead><tr><th>Opérateur</th><th>Nomination</th><th>Rôle</th></tr></thead>
+          <tbody>
+            <tr><td><span class="fn" style="color:var(--mint)">|</span></td><td>OU logique</td><td>Au moins une condition vraie</td></tr>
+            <tr><td><span class="fn" style="color:var(--orange)">&amp;</span></td><td>ET logique</td><td>Toutes les conditions vraies</td></tr>
+          </tbody>
+        </table></div>
+        <div class="alt aw" style="margin-top:10px">
+          <span class="ai">⚠️</span><div class="at">Chaque condition entre <strong>( )</strong> lors de l'utilisation de <code>&amp;</code> ou <code>|</code></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="cb"><div class="cb-hd"><div class="dots"><span></span><span></span><span></span></div><span class="lbl">Script5.py — Q10 & Q11</span></div>
+        <div class="cb-body">
+<span class="cm"># Q10 — Employés de Grade "A"</span>
+<span class="cm"># IdDataFrame[ IdDataFrame["NomColonne"] == Valeur ]</span>
+<span class="fn">print</span>(A[A[<span class="st">"Grade"</span>] == <span class="st">"A"</span>])
+
+<span class="cm"># Q11 — Grade "A"  ET  NH retard > 2</span>
+<span class="fn">print</span>(A[(A[<span class="st">"Grade"</span>] == <span class="st">"A"</span>) &amp; (A[<span class="st">"NH retard"</span>] &gt; <span class="nm">2</span>)])
+<span class="cm">#          ↑ parenthèses       ↑ &amp; = ET logique   ↑ parenthèses</span>
+
+<span class="cm"># Exemple avec isin : Grade "A" ou "B"</span>
+<span class="fn">print</span>(A[A[<span class="st">"Grade"</span>].<span class="fn">isin</span>([<span class="st">"A"</span>, <span class="st">"B"</span>])])</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-ttl">▶️ Démo interactive — filtrer absence.csv</div>
+      <div class="fbtns">
+        <button class="fb FA"  onclick="filt('all',this)">Tous</button>
+        <button class="fb"     onclick="filt('A',  this)">Grade A</button>
+        <button class="fb"     onclick="filt('B',  this)">Grade B</button>
+        <button class="fb"     onclick="filt('C',  this)">Grade C</button>
+        <button class="fb"     onclick="filt('AB', this)">isin(["A","B"])</button>
+        <button class="fb"     onclick="filt('AR', this)">Grade A &amp; NH retard &gt; 2</button>
+      </div>
+      <div id="f-info" class="out" style="margin-bottom:10px;font-size:.76rem">A  →  Toutes les lignes</div>
+      <div style="overflow-x:auto">
+        <table class="t" id="f-table">
+          <thead><tr><th></th><th>Code_Empl</th><th>Nom</th><th>Prenom</th><th>Grade</th><th>NH retard</th><th>NJ absence</th></tr></thead>
+          <tbody>
+            <tr data-g="A" data-nh="1"><td class="ix">0</td><td>E001</td><td>Ben salah</td><td>Arbi</td><td>A</td><td>1</td><td>0.00</td></tr>
+            <tr data-g="B" data-nh="10"><td class="ix">1</td><td>E002</td><td>Dridi</td><td>Kawther</td><td>B</td><td>10</td><td>2.50</td></tr>
+            <tr data-g="A" data-nh="3"><td class="ix">2</td><td>E003</td><td>Jandoubi</td><td>Issam</td><td>A</td><td>3</td><td>5.00</td></tr>
+            <tr data-g="B" data-nh="0"><td class="ix">3</td><td>E004</td><td>Hadhri</td><td>Ilham</td><td>B</td><td>0</td><td>15.00</td></tr>
+            <tr data-g="C" data-nh="0"><td class="ix">4</td><td>E005</td><td>Salhi</td><td>Majdi</td><td>C</td><td>0</td><td>7.00</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div id="f-cnt" style="font-size:.68rem;color:var(--gray);margin-top:6px">5 ligne(s) affichée(s)</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+  CAT 9 — TRI
+══════════════════════════════════════════ -->
+<div class="cat open">
+  <div class="cat-hd" onclick="tog(this)">
+    <div class="cat-num">9</div>
+    <div class="cat-title"><span><span class="cat-icon">↕️</span> Tri des éléments d'un DataFrame</span><span class="cat-arrow">›</span></div>
+  </div>
+  <div class="cat-body">
+
+    <div class="card">
+      <div class="card-ttl">Syntaxe officielle</div>
+      <div class="syn"><div class="dot"></div>
+        <div class="syn-txt"><code>DataFrame_Trié = IdDataFrame.sort_values(by=["NomColonne1","NomColonne2",…], ascending=[True/False, True/False,…])</code></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="cb"><div class="cb-hd"><div class="dots"><span></span><span></span><span></span></div><span class="lbl">Script5.py — Q8 & Q9</span></div>
+        <div class="cb-body" id="c-sort"></div>
+      </div>
+      <div class="g2" style="margin-top:12px">
+        <div>
+          <div class="olbl">Tri croissant par Prenom (Q8)</div>
+          <div style="overflow-x:auto;margin-top:6px"><table class="t">
+            <thead><tr><th></th><th>Prenom</th><th>Grade</th><th>NJ absence</th></tr></thead>
+            <tbody>
+              <tr class="HL"><td class="ix">0</td><td>Arbi</td><td>A</td><td>0.00</td></tr>
+              <tr><td class="ix">3</td><td>Ilham</td><td>B</td><td>15.00</td></tr>
+              <tr><td class="ix">2</td><td>Issam</td><td>A</td><td>5.00</td></tr>
+              <tr><td class="ix">1</td><td>Kawther</td><td>B</td><td>2.50</td></tr>
+              <tr><td class="ix">4</td><td>Majdi</td><td>C</td><td>7.00</td></tr>
+            </tbody>
+          </table></div>
+        </div>
+        <div>
+          <div class="olbl">Paramètres sort_values()</div>
+          <div style="overflow-x:auto;margin-top:6px"><table class="t">
+            <thead><tr><th>Paramètre</th><th>Valeur</th><th>Effet</th></tr></thead>
+            <tbody>
+              <tr><td><code style="color:var(--mint)">by=</code></td><td>Liste</td><td>Colonnes de tri</td></tr>
+              <tr><td><code style="color:var(--kw2)">True</code></td><td>ascending</td><td>Croissant A→Z / 0→9</td></tr>
+              <tr><td><code style="color:var(--kw2)">False</code></td><td>ascending</td><td>Décroissant Z→A / 9→0</td></tr>
+            </tbody>
+          </table></div>
+          <div class="alt ag" style="margin-top:10px">
+            <span class="ai">💡</span><div class="at">Le résultat est stocké dans <code>DataFrame_Trié</code>. L'index original est conservé.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+  CAT 10 — CRÉATION DE GRAPHIQUES
+══════════════════════════════════════════ -->
+<div class="cat open">
+  <div class="cat-hd" onclick="tog(this)">
+    <div class="cat-num">10</div>
+    <div class="cat-title"><span><span class="cat-icon">📈</span> Création d'un graphique</span><span class="cat-arrow">›</span></div>
+  </div>
+  <div class="cat-body">
+
+    <div class="card">
+      <div class="card-ttl">Syntaxes officielles</div>
+      <div class="syn"><div class="dot"></div><div class="syn-txt">Graphique à barres : <code>IdDataFrame.plot.bar(x="NomColonneAbscisse", y="NomColonneOrdonnée", title="TitreGraphique", color="CouleurGraphique")</code></div></div>
+      <div class="syn"><div class="dot"></div><div class="syn-txt">Graphique en courbe : <code>IdDataFrame.plot.line(x="NomColonneAbscisse", y="NomColonneOrdonnée", title="TitreGraphique", color="CouleurGraphique")</code></div></div>
+      <div class="syn"><div class="dot"></div><div class="syn-txt">Affichage du graphique : <code>alias_matplotlib.show()</code> → dans nos scripts : <code>plt.show()</code></div></div>
+      <div class="alt aw" style="margin-top:8px">
+        <span class="ai">🚨</span>
+        <div class="at">Syntaxe officielle : <strong>df.plot.bar()</strong> et <strong>df.plot.line()</strong> — et non <code>df.plot(kind="bar")</code></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="cb"><div class="cb-hd"><div class="dots"><span></span><span></span><span></span></div><span class="lbl">Script6.py</span></div>
+        <div class="cb-body" id="c-graph"></div>
+      </div>
+
+      <div class="g2" style="margin-top:14px">
+        <div class="card"><div class="card-ttl">📊 df.plot.bar() — Barres bleues</div>
+          <svg viewBox="0 0 285 172" style="width:100%;background:#0B1120;border-radius:8px;padding:8px">
+            <text x="142" y="14" text-anchor="middle" fill="#79C4A0" font-size="9" font-family="JetBrains Mono">Absence</text>
+            <line x1="34" y1="22" x2="34" y2="148" stroke="#1E3A5F" stroke-width="1"/>
+            <line x1="34" y1="148" x2="268" y2="148" stroke="#1E3A5F" stroke-width="1"/>
+            <rect x="44" y="148" width="25" height="0"   fill="#2E86DE" opacity=".85"/>
+            <rect x="88" y="130" width="25" height="18"  fill="#2E86DE" opacity=".85"/>
+            <rect x="132" y="113" width="25" height="35" fill="#2E86DE" opacity=".85"/>
+            <rect x="176" y="33"  width="25" height="115" fill="#2E86DE"/>
+            <rect x="220" y="95"  width="25" height="53"  fill="#2E86DE" opacity=".85"/>
+            <text x="56"  y="159" text-anchor="middle" fill="#4A6080" font-size="7" font-family="JetBrains Mono">E001</text>
+            <text x="100" y="159" text-anchor="middle" fill="#4A6080" font-size="7" font-family="JetBrains Mono">E002</text>
+            <text x="144" y="159" text-anchor="middle" fill="#4A6080" font-size="7" font-family="JetBrains Mono">E003</text>
+            <text x="188" y="159" text-anchor="middle" fill="#4A6080" font-size="7" font-family="JetBrains Mono">E004</text>
+            <text x="232" y="159" text-anchor="middle" fill="#4A6080" font-size="7" font-family="JetBrains Mono">E005</text>
+            <text x="56"  y="146" text-anchor="middle" fill="#79C4A0" font-size="7">0</text>
+            <text x="100" y="127" text-anchor="middle" fill="#79C4A0" font-size="7">2.5</text>
+            <text x="144" y="110" text-anchor="middle" fill="#79C4A0" font-size="7">5</text>
+            <text x="188" y="30"  text-anchor="middle" fill="#79C4A0" font-size="7">15</text>
+            <text x="232" y="92"  text-anchor="middle" fill="#79C4A0" font-size="7">7</text>
+          </svg>
+        </div>
+        <div class="card"><div class="card-ttl">📈 df.plot.line() — Courbe rouge</div>
+          <svg viewBox="0 0 285 172" style="width:100%;background:#0B1120;border-radius:8px;padding:8px">
+            <text x="142" y="14" text-anchor="middle" fill="#79C4A0" font-size="9" font-family="JetBrains Mono">Absence</text>
+            <line x1="34" y1="22" x2="34" y2="148" stroke="#1E3A5F" stroke-width="1"/>
+            <line x1="34" y1="148" x2="268" y2="148" stroke="#1E3A5F" stroke-width="1"/>
+            <polyline points="56,148 100,130 144,113 188,33 232,95" fill="none" stroke="#D93838" stroke-width="2.5" stroke-linejoin="round"/>
+            <polygon  points="56,148 100,130 144,113 188,33 232,95 232,148" fill="#D93838" opacity=".07"/>
+            <circle cx="56"  cy="148" r="4" fill="#D93838"/>
+            <circle cx="100" cy="130" r="4" fill="#D93838"/>
+            <circle cx="144" cy="113" r="4" fill="#D93838"/>
+            <circle cx="188" cy="33"  r="4" fill="#D93838"/>
+            <circle cx="232" cy="95"  r="4" fill="#D93838"/>
+            <text x="56"  y="159" text-anchor="middle" fill="#4A6080" font-size="7" font-family="JetBrains Mono">E001</text>
+            <text x="100" y="159" text-anchor="middle" fill="#4A6080" font-size="7" font-family="JetBrains Mono">E002</text>
+            <text x="144" y="159" text-anchor="middle" fill="#4A6080" font-size="7" font-family="JetBrains Mono">E003</text>
+            <text x="188" y="159" text-anchor="middle" fill="#4A6080" font-size="7" font-family="JetBrains Mono">E004</text>
+            <text x="232" y="159" text-anchor="middle" fill="#4A6080" font-size="7" font-family="JetBrains Mono">E005</text>
+          </svg>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:0">
+        <div class="card-ttl">⚙️ Paramètres officiels de plot.bar() et plot.line()</div>
+        <div style="overflow-x:auto"><table class="t">
+          <thead><tr><th>Paramètre</th><th>Valeurs</th><th>Rôle</th></tr></thead>
+          <tbody>
+            <tr><td><code style="color:var(--mint)">x=</code></td><td>"NomColonneAbscisse"</td><td>Axe horizontal (ex: "Code_Empl")</td></tr>
+            <tr><td><code style="color:var(--mint)">y=</code></td><td>"NomColonneOrdonnée"</td><td>Axe vertical (ex: "NJ absence")</td></tr>
+            <tr><td><code style="color:var(--mint)">title=</code></td><td>"TitreGraphique"</td><td>Titre affiché au-dessus</td></tr>
+            <tr><td><code style="color:var(--mint)">color=</code></td><td>"CouleurGraphique"</td><td>Couleur : "blue", "red", "green"...</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</main>
+<!-- FLOATING BUTTONS -->
+<div style="position:fixed;bottom:24px;right:24px;z-index:200;display:flex;flex-direction:column;gap:10px;align-items:flex-end">
+  <a href="quiz.html" style="display:flex;align-items:center;gap:9px;background:var(--mint);color:var(--navy);text-decoration:none;font-family:'Sora',sans-serif;font-size:.82rem;font-weight:800;padding:11px 18px;border-radius:50px;box-shadow:0 4px 20px rgba(0,200,150,.45);transition:all .2s;white-space:nowrap" onmouseover="this.style.transform='translateY(-2px)';this.style.boxShadow='0 6px 24px rgba(0,200,150,.6)'" onmouseout="this.style.transform='';this.style.boxShadow='0 4px 20px rgba(0,200,150,.45)'">
+    <span style="font-size:1rem">🧠</span> Quiz
+  </a>
+  <a href="exercices.html" style="display:flex;align-items:center;gap:9px;background:var(--navyM);color:var(--mint);text-decoration:none;font-family:'Sora',sans-serif;font-size:.82rem;font-weight:800;padding:11px 18px;border-radius:50px;border:2px solid var(--mint);box-shadow:0 4px 20px rgba(0,200,150,.2);transition:all .2s;white-space:nowrap" onmouseover="this.style.transform='translateY(-2px)';this.style.boxShadow='0 6px 24px rgba(0,200,150,.35)'" onmouseout="this.style.transform='';this.style.boxShadow='0 4px 20px rgba(0,200,150,.2)'">
+    <span style="font-size:1rem">📝</span> Exercices
+  </a>
+</div>
+
+<div class="footer">Aide Pédagogique Officielle — Bibliothèque Pandas &nbsp;|&nbsp; 4ème Économie & Gestion 2024/2025 &nbsp;|&nbsp; Ministère de l'Éducation Tunisien</div>
+
+<script>
+// ══════════════════════════════════════════════
+// 0 = import pandas        → pfx = "pandas"
+// 1 = import pandas as ps  → pfx = "ps"
+// 2 = from pandas import * → pfx = "" (aucun)
+// ══════════════════════════════════════════════
+let M = 0;
+const PFXS   = ['pandas','ps',''];
+const IMPS   = [
+  '<span class="kw">import</span> pandas',
+  '<span class="kw">import</span> pandas <span class="kw">as</span> <span class="al">ps</span>',
+  '<span class="kw">from</span> pandas <span class="kw">import</span> *'
+];
+const PREV = ['pandas.read_csv(...)','ps.read_csv(...)','read_csv(...)'];
+
+// ── mini DSL ──────────────────────────────────
+const kw  = s=>`<span class="kw">${s}</span>`;
+const fn  = s=>`<span class="fn">${s}</span>`;
+const st  = s=>`<span class="st">${s}</span>`;
+const cm  = s=>`<span class="cm">${s}</span>`;
+const nm  = s=>`<span class="nm">${s}</span>`;
+const kw2 = s=>`<span class="kw2">${s}</span>`;
+const set = (id,h)=>{const e=document.getElementById(id);if(e)e.innerHTML=h;};
+
+// Pandas function call with current prefix
+function F(name){
+  const p=PFXS[M];
+  return p ? `<span class="al">${p}</span>.<span class="fn">${name}</span>`
+           : `<span class="fn">${name}</span>`;
+}
+function P(){ return PFXS[M]||''; } // raw prefix string
+
+// ── RENDER ALL ────────────────────────────────
+function renderAll(){
+  const p = P();
+  const pp = p ? p+'.' : '';
+
+  /* Syntax reference boxes update */
+  set('s-create', `${pp}DataFrame({"Id_Colonne1":["Val1",…,"ValN"],…,"Id_ColonneM":[Val1,…,ValN]})`);
+  set('s-excel',  `${pp}read_excel("Chemin/Nom_Fichier.extension", "Nom_Feuille")`);
+  set('s-csv',    `${pp}read_csv("Chemin/Nom_Fichier.extension", sep="séparateur")`);
+
+  /* Cat 0 — intro */
+  const intro = M===2
+    ? `${IMPS[2]}\n${kw('import')} matplotlib.pyplot ${kw('as')} ${kw2('plt')}\n\n${cm('# Aucun préfixe — appel direct :')}\ndf = ${fn('read_excel')}(${st('"absence.xlsx"')})\n${fn('print')}(df.shape)    ${cm('# → (5, 6)')}\n${fn('print')}(df.columns)\ndf.${fn('info')}()`
+    : `${IMPS[M]}\n${kw('import')} matplotlib.pyplot ${kw('as')} ${kw2('plt')}\n\n${cm(`# Préfixe "${p}" obligatoire pour toutes les fonctions Pandas :`)}\ndf = <span class="al">${p}</span>.${fn('read_excel')}(${st('"absence.xlsx"')})\n${fn('print')}(df.shape)    ${cm('# → (5, 6)')}\n${fn('print')}(df.columns)\ndf.${fn('info')}()`;
+  set('c0', intro);
+
+  /* Cat 1 — création */
+  set('c-create',
+`df = ${F('DataFrame')}({
+    ${st('"Ville"')}:      [${st('"Kef"')}, ${st('"Sousse"')}, ${st('"Beja"')}],
+    ${st('"Cotiere"')}:    [${kw2('False')}, ${kw2('True')}, ${kw2('False')}],
+    ${st('"Population"')}: [${nm('243156')}, ${nm('439243')}, ${nm('303032')}]
+})`);
+
+  /* Cat 2 — excel */
+  set('c-excel',
+`${cm('# IdDataFrame = '+pp+'read_excel("Chemin/Nom_Fichier.extension", "Nom_Feuille")')}\n\ndf = ${F('read_excel')}(${st('"Clients.xlsx"')}, ${st('"CLIENT"')})\n${cm('#     ↑ fichier             ↑ nom de la feuille')}\n\n${cm('# Sans préciser la feuille = 1ère feuille :')}
+df = ${F('read_excel')}(${st('"absence.xlsx"')})`);
+
+  /* Cat 2 — csv */
+  set('c-csv',
+`${cm('# IdDataFrame = '+pp+'read_csv("Chemin/Nom_Fichier.extension", sep="séparateur")')}\n\n${cm('# absence.csv  → sep=";"')}\nA = ${F('read_csv')}(${st('"absence.csv"')}, sep=${st('";"')})\n\n${cm('# COMMANDE.csv → sep=","')}\ndf = ${F('read_csv')}(${st('"COMMANDE.csv"')}, sep=${st('","')})`);
+
+  /* Cat 3 — info */
+  set('c-info',
+`${cm('# Q1 — Charger COMMANDE.csv')}\ndf = ${F('read_csv')}(${st('"COMMANDE.csv"')}, sep=${st('","')})\n\n${cm('# Q2 — Afficher tout')}\n${fn('print')}(df)\n\n${cm('# Q3 — IdDataFrame.shape')}\n${fn('print')}(df.shape)        ${cm('# → (5, 3)')}\n\n${cm('# Q4 — IdDataFrame.size')}\n${fn('print')}(df.size)         ${cm('# → 15  (5×3)')}\n\n${cm('# Q5 — IdDataFrame.info()')}\ndf.${fn('info')}()\n\n${cm('# IdDataFrame.columns')}\n${fn('print')}(df.columns)`);
+
+  /* Cat 6 — nettoyage */
+  set('c-clean',
+`${cm('# Q1 — Charger absence1.xlsx')}\ndf = ${F('read_excel')}(${st('"absence1.xlsx"')})\n\n${cm('# Q2 — IdDataFrame.drop_duplicates()')}\ndf.${fn('drop_duplicates')}()\n\n${cm('# Q3 — IdDataFrame.dropna()  → supprime les lignes avec NaN')}\ndf.${fn('dropna')}()\n\n${cm('# Q4 — IdDataFrame.dropna(axis=1) → supprime les colonnes avec NaN')}\ndf.${fn('dropna')}(axis=${nm('1')})`);
+
+  /* Cat 7 — stats */
+  set('c-stat',
+`${cm('# Q1 — Charger absence.csv dans A')}\nA = ${F('read_csv')}(${st('"absence.csv"')}, sep=${st('";"')})\n\n${cm('# Q2 — sum()    Q7 — mean()')}\n${fn('print')}(A[${st('"NJ absence"')}].${fn('sum')}())   ${fn('print')}(A[${st('"NJ absence"')}].${fn('mean')}())\n\n${cm('# Q4 — min()    Q5 — max()')}\n${fn('print')}(A[${st('"NJ absence"')}].${fn('min')}())   ${fn('print')}(A[${st('"NJ absence"')}].${fn('max')}())\n\n${cm('# Q6 — count()')}\n${fn('print')}(A[${st('"Code_Empl"')}].${fn('count')}())\n\n${cm('# Q3 — groupby + sum()')}\n${cm('# IdDataFrame.groupby(["Id_Colonne"]).NomFonction()')}\n${fn('print')}(A.${fn('groupby')}([${st('"Grade"')}])[${st('"NJ absence"')}].${fn('sum')}())`);
+
+  /* Cat 9 — tri (syntaxe officielle avec by=) */
+  set('c-sort',
+`${cm('# DataFrame_Trié = IdDataFrame.sort_values(by=["NomCol1","NomCol2",…], ascending=[True/False,…])')}\n\n${cm('# Q8 — Tri croissant par Prenom')}\nA.${fn('sort_values')}(by=[${st('"Prenom"')}], ascending=[${kw2('True')}])\n\n${cm('# Q9 — Tri multi-colonnes → stocker dans B')}\nB = A.${fn('sort_values')}(\n    by=[${st('"NJ absence"')}, ${st('"NH retard"')}],\n    ascending=[${kw2('True')}, ${kw2('False')}]\n)`);
+
+  /* Cat 10 — graphiques (syntaxe officielle : df.plot.bar et df.plot.line) */
+  set('c-graph',
+`${IMPS[M]}\n${kw('import')} matplotlib.pyplot ${kw('as')} ${kw2('plt')}\n\ndf = ${F('read_excel')}(${st('"absence.xlsx"')})\n\n${cm('# Graphique à BARRES — IdDataFrame.plot.bar(...)')}\ndf.${fn('plot')}.${fn('bar')}(\n    x=${st('"Code_Empl"')}, y=${st('"NJ absence"')},\n    title=${st('"Absence"')}, color=${st('"blue"')}\n)\n${kw2('plt')}.${fn('show')}()          ${cm('# alias_matplotlib.show()')}\n\n${cm('# Graphique en COURBE — IdDataFrame.plot.line(...)')}\ndf.${fn('plot')}.${fn('line')}(\n    x=${st('"Code_Empl"')}, y=${st('"NJ absence"')},\n    title=${st('"Absence"')}, color=${st('"red"')}\n)\n${kw2('plt')}.${fn('show')}()`);
+
+  /* Flash .al spans */
+  document.querySelectorAll('.al').forEach(e=>{e.classList.remove('fl');void e.offsetWidth;e.classList.add('fl');});
+}
+
+// ── SET METHOD ────────────────────────────────
+function setM(idx){
+  M=idx;
+  [0,1,2].forEach(i=>{
+    document.getElementById('opt'+i).classList.toggle('on',i===idx);
+    const row=document.getElementById('irow'+i);
+    row.classList.toggle('SEL',i===idx);
+  });
+  document.getElementById('ibar-ex').textContent=PREV[idx];
+  renderAll();
+}
+
+// ── TOGGLE CATEGORY ───────────────────────────
+function tog(el){
+  const cat = el.classList.contains('cat') ? el : el.closest('.cat');
+  if(cat) cat.classList.toggle('open');
+}
+
+// ── TABS ──────────────────────────────────────
+function tab(g,n,btn){
+  document.querySelectorAll('[id^="'+g+'-"]').forEach(e=>e.classList.remove('on'));
+  const p=document.getElementById(g+'-'+n); if(p)p.classList.add('on');
+  btn.closest('.card').querySelectorAll('.tb').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+}
+
+// ── DISPLAY DEMO ──────────────────────────────
+function disp(mode,btn){
+  // reset headers & rows
+  ['h-c','h-n','h-p','h-g','h-nh','h-nj'].forEach(id=>{const e=document.getElementById(id);if(e)e.style.display='';});
+  for(let i=0;i<5;i++){const r=document.getElementById('r'+i);if(!r)continue;r.classList.remove('HIDE','HL');r.querySelectorAll('td').forEach(td=>{td.style.display='';td.style.background='';td.style.color='';td.style.fontWeight=''});}
+  document.querySelectorAll('#cat4 .fbtns .fb').forEach(b=>b.className='fb');
+  btn.className='fb FA';
+
+  const msgs={
+    all:      'print(df)  →  Tout le contenu du DataFrame',
+    c1:       'print(df["NJ absence"])  →  Contenu d\'une colonne',
+    mc:       'print(df[["Nom","NJ absence"]])  →  Plusieurs colonnes — double crochet [[...]] obligatoire !',
+    col_slice:'print(df["NJ absence"][1:3])  →  Valeurs de la colonne entre position 1 et 2 (3 exclue)',
+    h2:       'print(df.head(2))  →  Les 2 premières lignes',
+    t3:       'print(df.tail(3))  →  Les 3 dernières lignes',
+    loc1:     'print(df.loc[2])  →  Ligne à l\'index 2 (3ème ligne)',
+    locr:     'print(df.loc[1:3])  →  Lignes consécutives : index 1, 2 et 3 (inclus)',
+    locnc:    'print(df.loc[[0,2,4]])  →  Lignes non consécutives : index 0, 2 et 4',
+    cell:     'print(df.loc[3,"Grade"])  →  Cellule ligne 3, colonne "Grade" → "B"'
+  };
+  document.getElementById('d-info').textContent = msgs[mode]||'';
+
+  const hH=ids=>ids.forEach(id=>{const e=document.getElementById(id);if(e)e.style.display='none';});
+  const hTD=(rid,cols)=>{const c=document.getElementById(rid);if(!c)return;const tds=c.querySelectorAll('td');cols.forEach(i=>{if(tds[i])tds[i].style.display='none';});};
+
+  if(mode==='c1'){
+    hH(['h-c','h-n','h-p','h-g','h-nh']);
+    for(let i=0;i<5;i++) hTD('r'+i,[1,2,3,4,5]);
+  } else if(mode==='mc'){
+    hH(['h-c','h-p','h-g','h-nh']);
+    for(let i=0;i<5;i++) hTD('r'+i,[1,3,4,5]);
+  } else if(mode==='col_slice'){
+    hH(['h-c','h-n','h-p','h-g','h-nh']);
+    for(let i=0;i<5;i++) hTD('r'+i,[1,2,3,4,5]);
+    [0,3,4].forEach(i=>document.getElementById('r'+i).classList.add('HIDE'));
+    [1,2].forEach(i=>document.getElementById('r'+i).classList.add('HL'));
+  } else if(mode==='h2'){
+    [2,3,4].forEach(i=>document.getElementById('r'+i).classList.add('HIDE'));
+    [0,1].forEach(i=>document.getElementById('r'+i).classList.add('HL'));
+  } else if(mode==='t3'){
+    [0,1].forEach(i=>document.getElementById('r'+i).classList.add('HIDE'));
+    [2,3,4].forEach(i=>document.getElementById('r'+i).classList.add('HL'));
+  } else if(mode==='loc1'){
+    [0,1,3,4].forEach(i=>document.getElementById('r'+i).classList.add('HIDE'));
+    document.getElementById('r2').classList.add('HL');
+  } else if(mode==='locr'){
+    [0,4].forEach(i=>document.getElementById('r'+i).classList.add('HIDE'));
+    [1,2,3].forEach(i=>document.getElementById('r'+i).classList.add('HL'));
+  } else if(mode==='locnc'){
+    [1,3].forEach(i=>document.getElementById('r'+i).classList.add('HIDE'));
+    [0,2,4].forEach(i=>document.getElementById('r'+i).classList.add('HL'));
+  } else if(mode==='cell'){
+    [0,1,2,4].forEach(i=>document.getElementById('r'+i).classList.add('HIDE'));
+    const r3=document.getElementById('r3');
+    // only show grade cell highlighted
+    hH(['h-c','h-n','h-p','h-nh','h-nj']);
+    hTD('r3',[1,2,3,5]);
+    const cells=r3.querySelectorAll('td');
+    if(cells[4]){cells[4].style.background='rgba(0,200,150,.2)';cells[4].style.color='var(--mint)';cells[4].style.fontWeight='700';}
+    r3.classList.add('HL');
+  }
+}
+
+// ── FILTER DEMO ───────────────────────────────
+function filt(grade,btn){
+  document.querySelectorAll('#cat8 .fbtns .fb').forEach(b=>b.className='fb');
+  if(grade==='B') btn.className='fb FB';
+  else if(grade==='C') btn.className='fb FC';
+  else btn.className='fb FA';
+
+  const rows=document.querySelectorAll('#f-table tbody tr');
+  let v=0;
+  rows.forEach(row=>{
+    const g=row.dataset.g, nh=parseInt(row.dataset.nh);
+    const show = grade==='all'
+      ||(grade==='A'&&g==='A')
+      ||(grade==='B'&&g==='B')
+      ||(grade==='C'&&g==='C')
+      ||(grade==='AB'&&(g==='A'||g==='B'))
+      ||(grade==='AR'&&g==='A'&&nh>2);
+    row.classList.toggle('HIDE',!show);
+    row.classList.toggle('HL',show&&grade!=='all');
+    if(show) v++;
+  });
+  const codes={
+    all:'A  →  Toutes les lignes',
+    A:  'A[ A["Grade"] == "A" ]',
+    B:  'A[ A["Grade"] == "B" ]',
+    C:  'A[ A["Grade"] == "C" ]',
+    AB: 'A[ A["Grade"].isin(["A","B"]) ]',
+    AR: 'A[ (A["Grade"] == "A") & (A["NH retard"] > 2) ]'
+  };
+  document.getElementById('f-info').textContent=codes[grade];
+  document.getElementById('f-cnt').textContent=v+' ligne(s) affichée(s)';
+}
+
+// ── INIT ──────────────────────────────────────
+setM(0);
+</script>
+</body>
+</html>

@@ -1,0 +1,1509 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Exercices Pandas — 4ème EG</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Sora:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#09192E;--navyM:#0F2040;--navyL:#1A3A5C;
+  --mint:#00C896;--orange:#E07B29;--red:#D93838;--blue:#2E86DE;
+  --white:#F4F7FA;--gray:#64748B;--lightG:#CBD5E1;
+  --cbg:#0B1120;--cc:#607B96;--ckw:#C792EA;--cstr:#F78C6C;--cfn:#82AAFF;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--navy);color:var(--white);font-family:'Sora',sans-serif;min-height:100vh;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;background:linear-gradient(rgba(0,200,150,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(0,200,150,.03) 1px,transparent 1px);background-size:48px 48px;pointer-events:none;z-index:0}
+
+/* HERO */
+.hero{padding:44px 24px 22px;text-align:center;position:relative;z-index:1;max-width:740px;margin:0 auto}
+.badge{display:inline-flex;align-items:center;gap:6px;background:rgba(124,58,237,.12);border:1px solid rgba(124,58,237,.28);border-radius:40px;padding:4px 15px;font-size:.68rem;font-weight:700;letter-spacing:.12em;color:#c4b5fd;text-transform:uppercase;margin-bottom:12px}
+.hero h1{font-size:clamp(1.5rem,3.6vw,2.4rem);font-weight:800;line-height:1.1;margin-bottom:7px}
+.hero h1 span{color:var(--mint)}
+.hero p{color:var(--lightG);font-size:.84rem;max-width:460px;margin:0 auto;line-height:1.7;font-weight:300}
+.gp-badge{display:inline-flex;align-items:center;gap:7px;background:rgba(0,200,150,.09);border:1px solid rgba(0,200,150,.22);border-radius:20px;padding:5px 14px;font-size:.75rem;font-weight:700;color:var(--mint);margin-top:12px;font-family:'JetBrains Mono',monospace}
+
+/* EX SELECTOR */
+.exsel{display:flex;gap:10px;max-width:960px;margin:0 auto 26px;padding:0 16px;flex-wrap:wrap}
+.exbtn{flex:1;min-width:190px;padding:14px 16px;border-radius:12px;border:2px solid rgba(255,255,255,.08);background:var(--navyM);cursor:pointer;text-align:left;transition:all .2s;font-family:'Sora',sans-serif}
+.exbtn:hover{border-color:rgba(255,255,255,.18)}
+.exbtn.on{border-color:var(--mint);background:rgba(0,200,150,.06)}
+.exbtn .ei{font-size:1.4rem;margin-bottom:5px;display:block}
+.exbtn .et{font-size:.86rem;font-weight:800;display:block;margin-bottom:2px;color:var(--white)}
+.exbtn .es{font-size:.71rem;color:var(--gray);display:block}
+.exbtn .ef{font-family:'JetBrains Mono',monospace;font-size:.68rem;color:rgba(0,200,150,.5);display:block;margin-top:4px}
+.exbtn.on .et{color:var(--mint)}
+
+/* MAIN */
+main{position:relative;z-index:1;max-width:960px;margin:0 auto;padding:0 16px 120px}
+.ex-panel{display:none}
+.ex-panel.on{display:block;animation:fadeUp .3s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+/* CONTEXT */
+.ctx{background:var(--navyM);border:1px solid rgba(255,255,255,.08);border-radius:13px;overflow:hidden;margin-bottom:18px}
+.ctx-hd{display:flex;align-items:stretch;cursor:pointer;user-select:none}
+.ctx-tag{padding:9px 13px;font-size:.67rem;font-weight:800;text-transform:uppercase;letter-spacing:.08em;white-space:nowrap;display:flex;align-items:center}
+.ctx-ttl{flex:1;padding:9px 14px;font-size:.87rem;font-weight:700;display:flex;align-items:center;justify-content:space-between;gap:8px;border-left:1px solid rgba(255,255,255,.07)}
+.ctx-arr{font-size:.77rem;color:var(--gray);transition:transform .2s;flex-shrink:0}
+.ctx.open .ctx-arr{transform:rotate(90deg)}
+.ctx-body{display:none;padding:16px;border-top:1px solid rgba(255,255,255,.06)}
+.ctx.open .ctx-body{display:block}
+.ctx-body p{font-size:.82rem;color:var(--lightG);line-height:1.65;margin-bottom:10px}
+.ctx-body code{font-family:'JetBrains Mono',monospace;font-size:.78rem;background:rgba(0,200,150,.08);color:var(--mint);padding:1px 6px;border-radius:4px}
+.ctx-body strong{color:var(--white)}
+
+/* DATA TABLE */
+.dt-wrap{overflow-x:auto;margin:8px 0}
+.dt{width:100%;border-collapse:collapse;font-family:'JetBrains Mono',monospace;font-size:.75rem}
+.dt th{background:var(--navyL);color:var(--mint);padding:6px 10px;border:1px solid rgba(255,255,255,.08);font-weight:700;text-align:center}
+.dt td{padding:5px 10px;border:1px solid rgba(255,255,255,.06);color:var(--lightG);text-align:center}
+.dt tr:nth-child(even) td{background:rgba(255,255,255,.025)}
+.ix{color:var(--gray);font-weight:700}
+
+/* PROGRESS */
+.pstrip{display:flex;gap:5px;margin-bottom:16px;flex-wrap:wrap;align-items:center}
+.pstrip-lbl{font-size:.68rem;font-weight:700;color:var(--gray);margin-right:4px;text-transform:uppercase;letter-spacing:.08em}
+.pq{width:26px;height:5px;border-radius:3px;background:rgba(255,255,255,.08);border:none;cursor:pointer;padding:0;transition:background .3s}
+.pq.ok{background:var(--mint)}
+.pq.ko{background:var(--red)}
+
+/* QUESTION BLOCK */
+.qblk{background:var(--navyM);border:1px solid rgba(255,255,255,.08);border-radius:13px;overflow:hidden;margin-bottom:11px;transition:border-color .2s}
+.qblk.ok{border-color:rgba(0,200,150,.35)}
+.qblk.ko{border-color:rgba(217,56,56,.28)}
+.qblk-hd{display:flex;align-items:stretch;cursor:pointer;user-select:none}
+.qn{background:rgba(255,255,255,.04);color:var(--gray);font-weight:800;font-size:.76rem;font-family:'JetBrains Mono',monospace;padding:0 12px;display:flex;align-items:center;min-width:42px;justify-content:center;border-right:1px solid rgba(255,255,255,.06);flex-shrink:0;transition:background .2s}
+.qblk.ok .qn{background:rgba(0,200,150,.15);color:var(--mint)}
+.qblk.ko .qn{background:rgba(217,56,56,.12);color:var(--red)}
+.qt{flex:1;padding:10px 13px;font-size:.87rem;font-weight:600;display:flex;align-items:center;justify-content:space-between;gap:8px;line-height:1.4}
+.qt code{font-family:'JetBrains Mono',monospace;font-size:.81rem;background:rgba(0,200,150,.08);color:var(--mint);padding:1px 5px;border-radius:4px}
+.qs{font-size:.83rem;flex-shrink:0}
+.qa{font-size:.77rem;color:var(--gray);transition:transform .22s;flex-shrink:0}
+.qblk.open .qa{transform:rotate(90deg)}
+.qblk-body{display:none;padding:16px;border-top:1px solid rgba(255,255,255,.06);flex-direction:column;gap:12px}
+.qblk.open .qblk-body{display:flex}
+
+/* ENONCE */
+.enonce{font-size:.85rem;color:var(--lightG);line-height:1.65;font-weight:300}
+.enonce strong{color:var(--white);font-weight:700}
+.enonce code{font-family:'JetBrains Mono',monospace;font-size:.81rem;background:rgba(0,200,150,.08);color:var(--mint);padding:1px 5px;border-radius:4px}
+
+/* CODE DISPLAY */
+.cb{background:var(--cbg);border:1px solid rgba(255,255,255,.07);border-radius:10px;overflow:hidden;font-family:'JetBrains Mono',monospace;font-size:.78rem;line-height:1.8}
+.cb-hd{display:flex;align-items:center;justify-content:space-between;padding:5px 12px;background:rgba(255,255,255,.04);border-bottom:1px solid rgba(255,255,255,.06)}
+.dots{display:flex;gap:5px}
+.dots span{width:7px;height:7px;border-radius:50%}
+.dots span:nth-child(1){background:#ff5f57}.dots span:nth-child(2){background:#ffbd2e}.dots span:nth-child(3){background:#28ca41}
+.cb-fn{font-size:.66rem;color:var(--gray);font-style:italic}
+.cb-body{padding:12px 16px;overflow-x:auto;white-space:pre}
+/* tokens */
+.kw{color:var(--ckw)}.fn{color:var(--cfn)}.st{color:var(--cstr)}.cm{color:var(--cc);font-style:italic}.nm{color:#F78C6C}.kw2{color:#89DDFF}.al{color:var(--mint);font-weight:700}
+
+/* FEEDBACK */
+.fb{border-radius:9px;padding:11px 13px;font-size:.82rem;line-height:1.6;display:none}
+.fb.show{display:block;animation:faIn .22s ease}
+@keyframes faIn{from{opacity:0}to{opacity:1}}
+.fb-ok{background:rgba(0,200,150,.09);border:1px solid rgba(0,200,150,.28);color:#a7f3d0}
+.fb-ko{background:rgba(217,56,56,.08);border:1px solid rgba(217,56,56,.25);color:#fca5a5}
+.fb strong{font-weight:700}
+.fb code{font-family:'JetBrains Mono',monospace;font-size:.78rem;background:rgba(0,0,0,.2);padding:1px 5px;border-radius:4px;color:var(--mint)}
+
+/* CORRECTION */
+.corr{display:none;margin-top:2px}
+.corr.show{display:block}
+.corr-lbl{font-size:.66rem;font-weight:700;color:var(--mint);text-transform:uppercase;letter-spacing:.1em;margin-bottom:6px}
+
+/* ACTIONS */
+.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn-v{padding:8px 20px;background:var(--mint);color:var(--navy);border:none;border-radius:8px;font-family:'Sora',sans-serif;font-size:.81rem;font-weight:800;cursor:pointer;transition:all .2s}
+.btn-v:hover{opacity:.88}
+.btn-h{padding:8px 14px;background:transparent;color:var(--orange);border:1px solid rgba(224,123,41,.33);border-radius:8px;font-family:'Sora',sans-serif;font-size:.79rem;font-weight:600;cursor:pointer;transition:all .2s}
+.btn-h:hover{background:rgba(224,123,41,.1)}
+.btn-s{padding:8px 14px;background:transparent;color:var(--gray);border:1px solid rgba(255,255,255,.1);border-radius:8px;font-family:'Sora',sans-serif;font-size:.79rem;font-weight:600;cursor:pointer;transition:all .2s}
+.btn-s:hover{color:var(--lightG)}
+
+/* HINT */
+.hbox{background:rgba(224,123,41,.07);border:1px solid rgba(224,123,41,.22);border-radius:9px;padding:10px 13px;font-size:.81rem;color:#fde68a;line-height:1.6;display:none}
+.hbox.show{display:block;animation:faIn .2s ease}
+.hbox code{font-family:'JetBrains Mono',monospace;font-size:.77rem;background:rgba(0,0,0,.2);padding:1px 5px;border-radius:4px;color:var(--orange)}
+
+/* SCORE BANNER */
+.sco{display:none;background:var(--navyM);border:1px solid rgba(255,255,255,.08);border-radius:13px;padding:22px;text-align:center;margin-bottom:16px}
+.sco.show{display:block;animation:fadeUp .35s ease}
+.sco-pct{font-size:2rem;font-weight:800;margin-bottom:4px}
+.sco-bar{height:7px;background:rgba(255,255,255,.08);border-radius:4px;margin:10px 0 8px;overflow:hidden}
+.sco-fill{height:100%;border-radius:4px;transition:width .6s ease}
+.sco-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.sco-btn{padding:9px 20px;border-radius:9px;font-family:'Sora',sans-serif;font-size:.82rem;font-weight:700;cursor:pointer;transition:all .2s;text-decoration:none;display:inline-flex;align-items:center;gap:6px;border:none}
+.sco-btn-m{background:var(--mint);color:var(--navy)}
+.sco-btn-o{background:transparent;color:var(--mint);border:2px solid var(--mint)!important}
+
+/* INFO */
+.info{display:flex;gap:8px;padding:9px 12px;border-radius:8px;font-size:.8rem;line-height:1.6;margin-bottom:4px}
+.info-b{background:rgba(46,134,222,.09);border:1px solid rgba(46,134,222,.24);color:#bfdbfe}
+.info-o{background:rgba(224,123,41,.08);border:1px solid rgba(224,123,41,.24);color:#fde68a}
+.info-g{background:rgba(0,200,150,.07);border:1px solid rgba(0,200,150,.2);color:#a7f3d0}
+.info code{font-family:'JetBrains Mono',monospace;font-size:.77rem;background:rgba(0,0,0,.18);padding:1px 5px;border-radius:4px;color:var(--mint)}
+.info strong{font-weight:700}
+
+/* ── EX1 ORDONNER ── */
+.bank-zone{display:flex;flex-direction:column;gap:7px}
+.bank-item{display:flex;align-items:center;gap:9px;padding:8px 12px;border-radius:9px;border:1px dashed rgba(255,255,255,.12);background:rgba(255,255,255,.02);cursor:pointer;transition:all .18s;font-family:'JetBrains Mono',monospace;font-size:.77rem;color:var(--lightG);line-height:1.5}
+.bank-item:hover{border-color:var(--mint);background:rgba(0,200,150,.05);color:var(--mint)}
+.bank-item.used{opacity:.28;pointer-events:none;text-decoration:line-through}
+.bank-num{width:19px;height:19px;border-radius:5px;background:rgba(255,255,255,.06);display:flex;align-items:center;justify-content:center;font-size:.67rem;font-weight:700;color:var(--gray);flex-shrink:0}
+.slot-zone{display:flex;flex-direction:column;gap:7px}
+.slot{display:flex;align-items:flex-start;gap:9px;padding:9px 12px;border-radius:9px;border:2px dashed rgba(255,255,255,.11);background:rgba(255,255,255,.02);min-height:40px;transition:all .18s}
+.slot.filled{border-style:solid;border-color:rgba(0,200,150,.28);background:rgba(0,200,150,.04)}
+.slot.ok{border-color:var(--mint)!important;background:rgba(0,200,150,.1)!important}
+.slot.ko{border-color:var(--red)!important;background:rgba(217,56,56,.07)!important}
+.slot-num{width:22px;height:22px;border-radius:6px;background:var(--navyL);display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:.7rem;font-weight:700;color:var(--mint);flex-shrink:0;margin-top:2px}
+.slot-txt{font-family:'JetBrains Mono',monospace;font-size:.77rem;flex:1;color:var(--lightG);line-height:1.55;word-break:break-all}
+.slot-ph{color:rgba(255,255,255,.18);font-style:italic;font-size:.74rem}
+.slot-rm{background:none;border:none;cursor:pointer;color:var(--gray);font-size:.82rem;padding:1px 4px;border-radius:4px;transition:all .2s;flex-shrink:0;margin-top:1px}
+.slot-rm:hover{color:var(--red);background:rgba(217,56,56,.1)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:600px){.g2{grid-template-columns:1fr}}
+.sub-lbl{font-size:.69rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;margin-bottom:7px}
+
+/* ── EX2 REMPLIR ── */
+.fill-block{background:var(--cbg);border:1px solid rgba(255,255,255,.07);border-radius:10px;overflow:hidden;font-family:'JetBrains Mono',monospace;font-size:.79rem}
+.fill-block-hd{display:flex;align-items:center;justify-content:space-between;padding:5px 12px;background:rgba(255,255,255,.04);border-bottom:1px solid rgba(255,255,255,.06)}
+.fill-lines{padding:10px 0}
+.fill-line{display:flex;align-items:center;padding:3px 14px;gap:0;min-height:34px}
+.fill-line:hover{background:rgba(255,255,255,.025)}
+.ln{width:28px;font-size:.67rem;color:rgba(255,255,255,.2);flex-shrink:0;user-select:none;text-align:right;padding-right:10px}
+.lc{flex:1;line-height:1.85;overflow-x:auto;white-space:nowrap}
+.blank{display:inline-block;background:rgba(0,200,150,.1);border:2px solid rgba(0,200,150,.3);border-radius:5px;padding:1px 6px;font-family:'JetBrains Mono',monospace;font-size:.77rem;color:var(--white);outline:none;transition:border-color .2s;vertical-align:middle;min-width:60px;text-align:center}
+.blank:focus{border-color:var(--mint);background:rgba(0,200,150,.15)}
+.blank.ok{border-color:var(--mint)!important;background:rgba(0,200,150,.2)!important;color:var(--mint)!important}
+.blank.ko{border-color:var(--red)!important;background:rgba(217,56,56,.12)!important;color:#fca5a5!important}
+
+/* ── EX3 ÉCRIRE ── */
+.code-area{background:rgba(0,200,150,.04);border:2px solid rgba(0,200,150,.18);border-radius:10px;padding:11px 14px;font-family:'JetBrains Mono',monospace;font-size:.8rem;color:var(--white);outline:none;resize:vertical;min-height:72px;transition:border-color .2s;line-height:1.7;width:100%}
+.code-area:focus{border-color:var(--mint);background:rgba(0,200,150,.07)}
+.code-area.ok{border-color:var(--mint);background:rgba(0,200,150,.07)}
+.code-area.ko{border-color:var(--red);background:rgba(217,56,56,.06)}
+
+/* FLOATING */
+.floats{position:fixed;bottom:24px;right:24px;z-index:200;display:flex;flex-direction:column;gap:10px;align-items:flex-end}
+.fl{display:flex;align-items:center;gap:8px;text-decoration:none;font-family:'Sora',sans-serif;font-size:.81rem;font-weight:800;padding:10px 18px;border-radius:50px;transition:all .2s;white-space:nowrap}
+.fl:hover{transform:translateY(-2px)}
+.fl-p{background:var(--mint);color:var(--navy);box-shadow:0 4px 20px rgba(0,200,150,.4)}
+.fl-o{background:var(--navyM);color:var(--mint);border:2px solid var(--mint);box-shadow:0 4px 20px rgba(0,200,150,.18)}
+
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:var(--navy)}
+::-webkit-scrollbar-thumb{background:rgba(0,200,150,.3);border-radius:3px}
+.footer{text-align:center;padding:22px 20px;color:var(--gray);font-size:.73rem;border-top:1px solid rgba(255,255,255,.06);position:relative;z-index:1}
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="badge">📝 3 types d'exercices</div>
+  <h1>Exercices <span>Pandas</span></h1>
+  <p>Trois exercices progressifs — chacun avec son contexte et son fichier de données.</p>
+  <div class="gp-badge">⬛ <span id="gp-txt">0 / 0 résolus</span></div>
+</div>
+
+<!-- EX SELECTOR -->
+<div class="exsel">
+  <button class="exbtn on" onclick="showEx(0,this)">
+    <span class="ei">🔀</span>
+    <span class="et">Exercice 1 — Ordonner</span>
+    <span class="es">Remets les instructions dans le bon ordre</span>
+    <span class="ef">📄 produits.xlsx</span>
+  </button>
+  <button class="exbtn" onclick="showEx(1,this)">
+    <span class="ei">✍️</span>
+    <span class="et">Exercice 2 — Remplir les vides</span>
+    <span class="es">Complète les mots manquants dans le code</span>
+    <span class="ef">📄 eleves.csv</span>
+  </button>
+  <button class="exbtn" onclick="showEx(2,this)">
+    <span class="ei">⌨️</span>
+    <span class="et">Exercice 3 — Écrire le code</span>
+    <span class="es">Rédige les instructions en autonomie</span>
+    <span class="ef">📄 ventes.csv</span>
+  </button>
+</div>
+
+<main>
+
+<!-- ════════════════════════════════════════════════════════
+  EXERCICE 1 — ORDONNER  |  produits.xlsx
+════════════════════════════════════════════════════════ -->
+<div class="ex-panel on" id="ex0">
+  <div class="ctx open">
+    <div class="ctx-hd" onclick="togCtx(this)">
+      <div class="ctx-tag" style="background:rgba(0,200,150,.12);color:var(--mint)">📋 Contexte</div>
+      <div class="ctx-ttl">Gestion de stock — <code>produits.xlsx</code> feuille <code>"STOCK"</code> <span class="ctx-arr">›</span></div>
+    </div>
+    <div class="ctx-body">
+      <p>Un magasin gère son stock avec le fichier <strong>produits.xlsx</strong> (feuille <code>"STOCK"</code>). Alias utilisé : <code>import pandas as ps</code></p>
+      <div class="dt-wrap">
+        <table class="dt">
+          <thead><tr><th></th><th>Ref_Produit</th><th>Designation</th><th>Categorie</th><th>Prix_Unit</th><th>Quantite</th></tr></thead>
+          <tbody>
+            <tr><td class="ix">0</td><td>P001</td><td>Cahier A4</td><td>Papeterie</td><td>2.500</td><td>150</td></tr>
+            <tr><td class="ix">1</td><td>P002</td><td>Stylo bille</td><td>Papeterie</td><td>0.800</td><td>400</td></tr>
+            <tr><td class="ix">2</td><td>P003</td><td>Cartable</td><td>Sac</td><td>35.000</td><td>20</td></tr>
+            <tr><td class="ix">3</td><td>P004</td><td>Règle 30cm</td><td>Papeterie</td><td>1.200</td><td>200</td></tr>
+            <tr><td class="ix">4</td><td>P005</td><td>Sac à dos</td><td>Sac</td><td>45.000</td><td>12</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="info info-b"><span>ℹ️</span><div>Clique sur une instruction dans la <strong>Banque</strong> pour la placer dans l'emplacement suivant libre. Clique sur <strong>✕</strong> pour retirer.</div></div>
+  <div class="pstrip"><span class="pstrip-lbl">Progression</span><span id="strip0"></span></div>
+  <div class="sco" id="sco0"></div>
+
+  <!-- Q0-0 -->
+  <div class="qblk open" id="e0q0">
+    <div class="qblk-hd" onclick="togQ(this)">
+      <div class="qn">Q1</div>
+      <div class="qt">Charger le fichier, afficher les dimensions, les informations et les 3 premières lignes<span class="qs" id="e0q0-st"></span></div>
+      <div class="qa">›</div>
+    </div>
+    <div class="qblk-body">
+      <div class="enonce">Remets ces <strong>5 instructions</strong> dans l'ordre correct :</div>
+      <div class="g2">
+        <div><div class="sub-lbl" style="color:var(--gray)">📦 Banque d'instructions</div><div class="bank-zone" id="e0q0-bank"></div></div>
+        <div><div class="sub-lbl" style="color:var(--mint)">✅ Ordre correct (1 → 5)</div><div class="slot-zone" id="e0q0-slots"></div></div>
+      </div>
+      <div class="hbox" id="e0q0-hint"></div>
+      <div class="fb"   id="e0q0-fb"></div>
+      <div class="corr" id="e0q0-corr">
+        <div class="corr-lbl">✅ Correction</div>
+        <div class="cb"><div class="cb-hd"><div class="dots"><span></span><span></span><span></span></div><span class="cb-fn">Solution</span></div>
+          <div class="cb-body"><span class="kw">import</span> pandas <span class="kw">as</span> <span class="al">ps</span>
+df = <span class="al">ps</span>.<span class="fn">read_excel</span>(<span class="st">"produits.xlsx"</span>, <span class="st">"STOCK"</span>)
+<span class="fn">print</span>(df.shape)
+df.<span class="fn">info</span>()
+<span class="fn">print</span>(df.<span class="fn">head</span>(<span class="nm">3</span>))</div>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn-v" onclick="checkOrder(0,0)">Valider ✓</button>
+        <button class="btn-h" onclick="doHint(0,0)">💡 Indice</button>
+        <button class="btn-s" onclick="showCorr('e0q0')">Voir correction</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q0-1 -->
+  <div class="qblk" id="e0q1">
+    <div class="qblk-hd" onclick="togQ(this)">
+      <div class="qn">Q2</div>
+      <div class="qt">Renommer <code>Prix_Unit</code> → <code>Prix</code>, supprimer les lignes 2 et 4, afficher le résultat<span class="qs" id="e0q1-st"></span></div>
+      <div class="qa">›</div>
+    </div>
+    <div class="qblk-body">
+      <div class="enonce">Remets ces <strong>5 instructions</strong> dans l'ordre :</div>
+      <div class="g2">
+        <div><div class="sub-lbl" style="color:var(--gray)">📦 Banque</div><div class="bank-zone" id="e0q1-bank"></div></div>
+        <div><div class="sub-lbl" style="color:var(--mint)">✅ Ordre correct</div><div class="slot-zone" id="e0q1-slots"></div></div>
+      </div>
+      <div class="hbox" id="e0q1-hint"></div>
+      <div class="fb"   id="e0q1-fb"></div>
+      <div class="corr" id="e0q1-corr">
+        <div class="corr-lbl">✅ Correction</div>
+        <div class="cb"><div class="cb-hd"><div class="dots"><span></span><span></span><span></span></div></div>
+          <div class="cb-body"><span class="kw">import</span> pandas <span class="kw">as</span> <span class="al">ps</span>
+df = <span class="al">ps</span>.<span class="fn">read_excel</span>(<span class="st">"produits.xlsx"</span>, <span class="st">"STOCK"</span>)
+df2 = df.<span class="fn">rename</span>(columns={<span class="st">"Prix_Unit"</span>: <span class="st">"Prix"</span>})
+df3 = df2.<span class="fn">drop</span>([<span class="nm">2</span>, <span class="nm">4</span>])
+<span class="fn">print</span>(df3)</div>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn-v" onclick="checkOrder(0,1)">Valider ✓</button>
+        <button class="btn-h" onclick="doHint(0,1)">💡 Indice</button>
+        <button class="btn-s" onclick="showCorr('e0q1')">Voir correction</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q0-2 -->
+  <div class="qblk" id="e0q2">
+    <div class="qblk-hd" onclick="togQ(this)">
+      <div class="qn">Q3</div>
+      <div class="qt">Ajouter colonne <code>Valeur_Stock</code>, calculer le total, puis trier par <code>Valeur_Stock</code> décroissant<span class="qs" id="e0q2-st"></span></div>
+      <div class="qa">›</div>
+    </div>
+    <div class="qblk-body">
+      <div class="enonce">Remets ces <strong>6 instructions</strong> dans l'ordre :</div>
+      <div class="g2">
+        <div><div class="sub-lbl" style="color:var(--gray)">📦 Banque</div><div class="bank-zone" id="e0q2-bank"></div></div>
+        <div><div class="sub-lbl" style="color:var(--mint)">✅ Ordre correct</div><div class="slot-zone" id="e0q2-slots"></div></div>
+      </div>
+      <div class="hbox" id="e0q2-hint"></div>
+      <div class="fb"   id="e0q2-fb"></div>
+      <div class="corr" id="e0q2-corr">
+        <div class="corr-lbl">✅ Correction</div>
+        <div class="cb"><div class="cb-hd"><div class="dots"><span></span><span></span><span></span></div></div>
+          <div class="cb-body"><span class="kw">import</span> pandas <span class="kw">as</span> <span class="al">ps</span>
+df = <span class="al">ps</span>.<span class="fn">read_excel</span>(<span class="st">"produits.xlsx"</span>, <span class="st">"STOCK"</span>)
+df[<span class="st">"Valeur_Stock"</span>] = df[<span class="st">"Prix_Unit"</span>] * df[<span class="st">"Quantite"</span>]
+<span class="fn">print</span>(df[<span class="st">"Valeur_Stock"</span>].<span class="fn">sum</span>())
+res = df.<span class="fn">sort_values</span>(by=[<span class="st">"Valeur_Stock"</span>], ascending=[<span class="kw2">False</span>])
+<span class="fn">print</span>(res)</div>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn-v" onclick="checkOrder(0,2)">Valider ✓</button>
+        <button class="btn-h" onclick="doHint(0,2)">💡 Indice</button>
+        <button class="btn-s" onclick="showCorr('e0q2')">Voir correction</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q0-3 -->
+  <div class="qblk" id="e0q3">
+    <div class="qblk-hd" onclick="togQ(this)">
+      <div class="qn">Q4</div>
+      <div class="qt">Filtrer les produits <code>Categorie == "Sac"</code>, afficher les colonnes <code>Designation</code> et <code>Prix_Unit</code><span class="qs" id="e0q3-st"></span></div>
+      <div class="qa">›</div>
+    </div>
+    <div class="qblk-body">
+      <div class="enonce">Remets ces <strong>5 instructions</strong> dans l'ordre :</div>
+      <div class="g2">
+        <div><div class="sub-lbl" style="color:var(--gray)">📦 Banque</div><div class="bank-zone" id="e0q3-bank"></div></div>
+        <div><div class="sub-lbl" style="color:var(--mint)">✅ Ordre correct</div><div class="slot-zone" id="e0q3-slots"></div></div>
+      </div>
+      <div class="hbox" id="e0q3-hint"></div>
+      <div class="fb"   id="e0q3-fb"></div>
+      <div class="corr" id="e0q3-corr">
+        <div class="corr-lbl">✅ Correction</div>
+        <div class="cb"><div class="cb-hd"><div class="dots"><span></span><span></span><span></span></div></div>
+          <div class="cb-body"><span class="kw">import</span> pandas <span class="kw">as</span> <span class="al">ps</span>
+df = <span class="al">ps</span>.<span class="fn">read_excel</span>(<span class="st">"produits.xlsx"</span>, <span class="st">"STOCK"</span>)
+sacs = df[df[<span class="st">"Categorie"</span>] == <span class="st">"Sac"</span>]
+<span class="fn">print</span>(sacs[[<span class="st">"Designation"</span>, <span class="st">"Prix_Unit"</span>]])
+<span class="fn">print</span>(sacs.<span class="fn">loc</span>[<span class="nm">2</span>, <span class="st">"Prix_Unit"</span>])</div>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn-v" onclick="checkOrder(0,3)">Valider ✓</button>
+        <button class="btn-h" onclick="doHint(0,3)">💡 Indice</button>
+        <button class="btn-s" onclick="showCorr('e0q3')">Voir correction</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q0-4 -->
+  <div class="qblk" id="e0q4">
+    <div class="qblk-hd" onclick="togQ(this)">
+      <div class="qn">Q5</div>
+      <div class="qt">Créer un DataFrame manuellement, nettoyer les doublons et les NaN, puis faire un graphique<span class="qs" id="e0q4-st"></span></div>
+      <div class="qa">›</div>
+    </div>
+    <div class="qblk-body">
+      <div class="enonce">Remets ces <strong>7 instructions</strong> dans l'ordre :</div>
+      <div class="g2">
+        <div><div class="sub-lbl" style="color:var(--gray)">📦 Banque</div><div class="bank-zone" id="e0q4-bank"></div></div>
+        <div><div class="sub-lbl" style="color:var(--mint)">✅ Ordre correct</div><div class="slot-zone" id="e0q4-slots"></div></div>
+      </div>
+      <div class="hbox" id="e0q4-hint"></div>
+      <div class="fb"   id="e0q4-fb"></div>
+      <div class="corr" id="e0q4-corr">
+        <div class="corr-lbl">✅ Correction</div>
+        <div class="cb"><div class="cb-hd"><div class="dots"><span></span><span></span><span></span></div></div>
+          <div class="cb-body"><span class="kw">import</span> pandas <span class="kw">as</span> <span class="al">ps</span>
+<span class="kw">import</span> matplotlib.pyplot <span class="kw">as</span> <span class="kw2">plt</span>
+df = <span class="al">ps</span>.<span class="fn">DataFrame</span>({<span class="st">"Produit"</span>:[<span class="st">"Stylo"</span>,<span class="st">"Cahier"</span>,<span class="st">"Stylo"</span>],<span class="st">"Prix"</span>:[<span class="nm">0.8</span>,<span class="nm">2.5</span>,<span class="nm">0.8</span>]})
+df.<span class="fn">drop_duplicates</span>()
+df.<span class="fn">dropna</span>()
+df.<span class="fn">plot</span>.<span class="fn">bar</span>(x=<span class="st">"Produit"</span>, y=<span class="st">"Prix"</span>, title=<span class="st">"Prix"</span>, color=<span class="st">"blue"</span>)
+<span class="kw2">plt</span>.<span class="fn">show</span>()</div>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn-v" onclick="checkOrder(0,4)">Valider ✓</button>
+        <button class="btn-h" onclick="doHint(0,4)">💡 Indice</button>
+        <button class="btn-s" onclick="showCorr('e0q4')">Voir correction</button>
+      </div>
+    </div>
+  </div>
+</div><!-- /ex0 -->
+
+<!-- ════════════════════════════════════════════════════════
+  EXERCICE 2 — REMPLIR LES VIDES  |  eleves.csv
+════════════════════════════════════════════════════════ -->
+<div class="ex-panel" id="ex1">
+  <div class="ctx open">
+    <div class="ctx-hd" onclick="togCtx(this)">
+      <div class="ctx-tag" style="background:rgba(46,134,222,.12);color:var(--blue)">📋 Contexte</div>
+      <div class="ctx-ttl">Résultats scolaires — <code>eleves.csv</code> (sep=";", exporté depuis Access) <span class="ctx-arr">›</span></div>
+    </div>
+    <div class="ctx-body">
+      <p>Le lycée gère les résultats dans <strong>eleves.csv</strong> (séparateur <strong>;</strong>, exporté depuis Access). Alias : <code>import pandas as ps</code></p>
+      <div class="dt-wrap">
+        <table class="dt">
+          <thead><tr><th></th><th>Num_Eleve</th><th>Nom</th><th>Prenom</th><th>Classe</th><th>Moy_T1</th><th>Moy_T2</th></tr></thead>
+          <tbody>
+            <tr><td class="ix">0</td><td>E001</td><td>Trabelsi</td><td>Amine</td><td>4EG1</td><td>14.5</td><td>15.2</td></tr>
+            <tr><td class="ix">1</td><td>E002</td><td>Gharbi</td><td>Sana</td><td>4EG2</td><td>12.0</td><td>11.5</td></tr>
+            <tr><td class="ix">2</td><td>E003</td><td>Mansouri</td><td>Bilel</td><td>4EG1</td><td>8.5</td><td>9.0</td></tr>
+            <tr><td class="ix">3</td><td>E004</td><td>Jouini</td><td>Meriem</td><td>4EG2</td><td>17.0</td><td>16.5</td></tr>
+            <tr><td class="ix">4</td><td>E005</td><td>Hamdi</td><td>Youssef</td><td>4EG1</td><td>11.0</td><td>12.0</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="info info-o"><span>✏️</span><div>Clique dans une case <span style="background:rgba(0,200,150,.12);border:1px solid rgba(0,200,150,.3);padding:1px 8px;border-radius:4px;font-family:'JetBrains Mono',monospace;font-size:.77rem;color:var(--mint)">____</span> et tape ta réponse. Chaque instruction Python est sur une ligne séparée.</div></div>
+  <div class="pstrip"><span class="pstrip-lbl">Progression</span><span id="strip1"></span></div>
+  <div class="sco" id="sco1"></div>
+
+  <!-- Q1-0 : charger, shape, size, info, columns -->
+  <div class="qblk open" id="e1q0">
+    <div class="qblk-hd" onclick="togQ(this)">
+      <div class="qn">Q1</div>
+      <div class="qt">Charger le fichier et afficher : dimensions, taille totale, informations et noms des colonnes<span class="qs" id="e1q0-st"></span></div>
+      <div class="qa">›</div>
+    </div>
+    <div class="qblk-body">
+      <div class="fill-block" id="fc-e1q0">
+        <div class="fill-block-hd"><div class="dots"><span></span><span></span><span></span></div><span class="cb-fn">Script.py</span></div>
+        <div class="fill-lines">
+          <div class="fill-line"><span class="ln">1</span><span class="lc"><span class="kw">import</span> pandas <span class="kw">as</span> <span class="al">ps</span></span></div>
+          <div class="fill-line"><span class="ln">2</span><span class="lc">df = <span class="al">ps</span>.<span class="fn">read_csv</span>(<span class="st">"eleves.csv"</span>, sep=<input class="blank" data-ans='";"|;'>)</span></div>
+          <div class="fill-line"><span class="ln">3</span><span class="lc"><span class="fn">print</span>(df.<input class="blank" data-ans="shape" style="width:65px">)<span class="cm">   # → (5, 6)</span></span></div>
+          <div class="fill-line"><span class="ln">4</span><span class="lc"><span class="fn">print</span>(df.<input class="blank" data-ans="size" style="width:60px">)<span class="cm">    # → 30</span></span></div>
+          <div class="fill-line"><span class="ln">5</span><span class="lc">df.<input class="blank" data-ans="info()" style="width:70px"></span></div>
+          <div class="fill-line"><span class="ln">6</span><span class="lc"><span class="fn">print</span>(df.<input class="blank" data-ans="columns" style="width:78px">)</span></div>
+        </div>
+      </div>
+      <div class="hbox" id="e1q0-hint"></div>
+      <div class="fb"   id="e1q0-fb"></div>
+      <div class="corr" id="e1q0-corr">
+        <div class="corr-lbl">✅ Correction</div>
+        <div class="cb"><div class="cb-hd"><div class="dots"><span></span><span></span><span></span></div></div>
+          <div class="cb-body">df = <span class="al">ps</span>.<span class="fn">read_csv</span>(<span class="st">"eleves.csv"</span>, sep=<span class="st">";"</span>)
+<span class="fn">print</span>(df.shape)     <span class="cm"># → (5, 6)</span>
+<span class="fn">print</span>(df.size)      <span class="cm"># → 30</span>
+df.<span class="fn">info</span>()
+<span class="fn">print</span>(df.columns)</div>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn-v" onclick="checkFills('e1q0',1,0)">Valider ✓</button>
+        <button class="btn-h" onclick="doHint(1,0)">💡 Indice</button>
+        <button class="btn-s" onclick="showCorr('e1q0')">Voir correction</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q1-1 : head, tail, loc ligne, loc cellule -->
+  <div class="qblk" id="e1q1">
+    <div class="qblk-hd" onclick="togQ(this)">
+      <div class="qn">Q2</div>
+      <div class="qt">Affichage : 2 premières lignes, 2 dernières, ligne index 3, cellule index 1 colonne <code>Nom</code><span class="qs" id="e1q1-st"></span></div>
+      <div class="qa">›</div>
+    </div>
+    <div class="qblk-body">
+      <div class="fill-block" id="fc-e1q1">
+        <div class="fill-block-hd"><div class="dots"><span></span><span></span><span></span></div><span class="cb-fn">Script.py</span></div>
+        <div class="fill-lines">
+          <div class="fill-line"><span class="ln">1</span><span class="lc"><span class="fn">print</span>(df.<input class="blank" data-ans="head(2)" style="width:78px">)<span class="cm">              # 2 premières</span></span></div>
+          <div class="fill-line"><span class="ln">2</span><span class="lc"><span class="fn">print</span>(df.<input class="blank" data-ans="tail(2)" style="width:78px">)<span class="cm">              # 2 dernières</span></span></div>
+          <div class="fill-line"><span class="ln">3</span><span class="lc"><span class="fn">print</span>(df.<span class="fn">loc</span>[<input class="blank" data-ans="3" style="width:36px">])<span class="cm">                # ligne index 3</span></span></div>
+          <div class="fill-line"><span class="ln">4</span><span class="lc"><span class="fn">print</span>(df.<span class="fn">loc</span>[<input class="blank" data-ans="1" style="width:36px">, <span class="st">"Nom"</span>])<span class="cm">          # cellule → "Gharbi"</span></span></div>
+        </div>
+      </div>
+      <div class="hbox" id="e1q1-hint"></div>
+      <div class="fb"   id="e1q1-fb"></div>
+      <div class="corr" id="e1q1-corr">
+        <div class="corr-lbl">✅ Correction</div>
+        <div class="cb"><div class="cb-hd"><div class="dots"><span></span><span></span><span></span></div></div>
+          <div class="cb-body"><span class="fn">print</span>(df.<span class="fn">head</span>(<span class="nm">2</span>))
+<span class="fn">print</span>(df.<span class="fn">tail</span>(<span class="nm">2</span>))
+<span class="fn">print</span>(df.<span class="fn">loc</span>[<span class="nm">3</span>])
+<span class="fn">print</span>(df.<span class="fn">loc</span>[<span class="nm">1</span>, <span class="st">"Nom"</span>])    <span class="cm"># → "Gharbi"</span></div>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn-v" onclick="checkFills('e1q1',1,1)">Valider ✓</button>
+        <button class="btn-h" onclick="doHint(1,1)">💡 Indice</button>
+        <button class="btn-s" onclick="showCorr('e1q1')">Voir correction</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q1-2 : loc lignes consécutives, non consécutives, col slice -->
+  <div class="qblk" id="e1q2">
+    <div class="qblk-hd" onclick="togQ(this)">
+      <div class="qn">Q3</div>
+      <div class="qt">Afficher lignes 1 à 3, lignes 0+2+4, et la colonne <code>Moy_T1</code> positions 1 à 2<span class="qs" id="e1q2-st"></span></div>
+      <div class="qa">›</div>
+    </div>
+    <div class="qblk-body">
+      <div class="fill-block" id="fc-e1q2">
+        <div class="fill-block-hd"><div class="dots"><span></span><span></span><span></span></div><span class="cb-fn">Script.py</span></div>
+        <div class="fill-lines">
+          <div class="fill-line"><span class="ln">1</span><span class="lc"><span class="fn">print</span>(df.<span class="fn">loc</span>[<input class="blank" data-ans="1:3" style="width:56px">])<span class="cm">                  # lignes 1, 2, 3</span></span></div>
+          <div class="fill-line"><span class="ln">2</span><span class="lc"><span class="fn">print</span>(df.<span class="fn">loc</span>[[<input class="blank" data-ans="0, 2, 4|0,2,4" style="width:88px">]])<span class="cm">        # lignes 0, 2, 4</span></span></div>
+          <div class="fill-line"><span class="ln">3</span><span class="lc"><span class="fn">print</span>(df[<span class="st">"Moy_T1"</span>][<input class="blank" data-ans="1:3" style="width:56px">])<span class="cm">            # positions 1 et 2</span></span></div>
+        </div>
+      </div>
+      <div class="hbox" id="e1q2-hint"></div>
+      <div class="fb"   id="e1q2-fb"></div>
+      <div class="corr" id="e1q2-corr">
+        <div class="corr-lbl">✅ Correction</div>
+        <div class="cb"><div class="cb-hd"><div class="dots"><span></span><span></span><span></span></div></div>
+          <div class="cb-body"><span class="fn">print</span>(df.<span class="fn">loc</span>[<span class="nm">1</span>:<span class="nm">3</span>])
+<span class="fn">print</span>(df.<span class="fn">loc</span>[[<span class="nm">0</span>, <span class="nm">2</span>, <span class="nm">4</span>]])
+<span class="fn">print</span>(df[<span class="st">"Moy_T1"</span>][<span class="nm">1</span>:<span class="nm">3</span>])</div>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn-v" onclick="checkFills('e1q2',1,2)">Valider ✓</button>
+        <button class="btn-h" onclick="doHint(1,2)">💡 Indice</button>
+        <button class="btn-s" onclick="showCorr('e1q2')">Voir correction</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q1-3 : rename + drop colonnes -->
+  <div class="qblk" id="e1q3">
+    <div class="qblk-hd" onclick="togQ(this)">
+      <div class="qn">Q4</div>
+      <div class="qt">Renommer <code>Moy_T1</code> → <code>T1</code> et <code>Moy_T2</code> → <code>T2</code>, puis supprimer la colonne <code>Num_Eleve</code><span class="qs" id="e1q3-st"></span></div>
+      <div class="qa">›</div>
+    </div>
+    <div class="qblk-body">
+      <div class="fill-block" id="fc-e1q3">
+        <div class="fill-block-hd"><div class="dots"><span></span><span></span><span></span></div><span class="cb-fn">Script.py</span></div>
+        <div class="fill-lines">
+          <div class="fill-line"><span class="ln">1</span><span class="lc">df2 = df.<span class="fn">rename</span>(<input class="blank" data-ans="columns" style="width:80px">={<span class="st">"Moy_T1"</span>: <span class="st">"T1"</span>, <span class="st">"Moy_T2"</span>: <span class="st">"T2"</span>})</span></div>
+          <div class="fill-line"><span class="ln">2</span><span class="lc">df3 = df.<span class="fn">drop</span>(<input class="blank" data-ans="columns" style="width:80px">=[<span class="st">"Num_Eleve"</span>])</span></div>
+        </div>
+      </div>
+      <div class="hbox" id="e1q3-hint"></div>
+      <div class="fb"   id="e1q3-fb"></div>
+      <div class="corr" id="e1q3-corr">
+        <div class="corr-lbl">✅ Correction</div>
+        <div class="cb"><div class="cb-hd"><div class="dots"><span></span><span></span><span></span></div></div>
+          <div class="cb-body">df2 = df.<span class="fn">rename</span>(columns={<span class="st">"Moy_T1"</span>: <span class="st">"T1"</span>, <span class="st">"Moy_T2"</span>: <span class="st">"T2"</span>})
+df3 = df.<span class="fn">drop</span>(columns=[<span class="st">"Num_Eleve"</span>])</div>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn-v" onclick="checkFills('e1q3',1,3)">Valider ✓</button>
+        <button class="btn-h" onclick="doHint(1,3)">💡 Indice</button>
+        <button class="btn-s" onclick="showCorr('e1q3')">Voir correction</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q1-4 : drop lignes non consec + consec -->
+  <div class="qblk" id="e1q4">
+    <div class="qblk-hd" onclick="togQ(this)">
+      <div class="qn">Q5</div>
+      <div class="qt">Supprimer les lignes 0 et 4 (non consécutives), puis les lignes 1 à 3 (consécutives)<span class="qs" id="e1q4-st"></span></div>
+      <div class="qa">›</div>
+    </div>
+    <div class="qblk-body">
+      <div class="fill-block" id="fc-e1q4">
+        <div class="fill-block-hd"><div class="dots"><span></span><span></span><span></span></div><span class="cb-fn">Script.py</span></div>
+        <div class="fill-lines">
+          <div class="fill-line"><span class="ln">1</span><span class="lc"><span class="cm"># Lignes non consécutives 0 et 4</span></span></div>
+          <div class="fill-line"><span class="ln">2</span><span class="lc">df2 = df.<span class="fn">drop</span>([<input class="blank" data-ans="0, 4|0,4" style="width:72px">])</span></div>
+          <div class="fill-line"><span class="ln">3</span><span class="lc"><span class="cm"># Lignes consécutives 1, 2 et 3</span></span></div>
+          <div class="fill-line"><span class="ln">4</span><span class="lc">df3 = df.<span class="fn">drop</span>(df.<span class="fn">index</span>[<input class="blank" data-ans="1:4" style="width:56px">])</span></div>
+        </div>
+      </div>
+      <div class="hbox" id="e1q4-hint"></div>
+      <div class="fb"   id="e1q4-fb"></div>
+      <div class="corr" id="e1q4-corr">
+        <div class="corr-lbl">✅ Correction</div>
+        <div class="cb"><div class="cb-hd"><div class="dots"><span></span><span></span><span></span></div></div>
+          <div class="cb-body">df2 = df.<span class="fn">drop</span>([<span class="nm">0</span>, <span class="nm">4</span>])
+df3 = df.<span class="fn">drop</span>(df.<span class="fn">index</span>[<span class="nm">1</span>:<span class="nm">4</span>])<span class="cm">  # 4 exclu → supprime 1,2,3</span></div>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn-v" onclick="checkFills('e1q4',1,4)">Valider ✓</button>
+        <button class="btn-h" onclick="doHint(1,4)">💡 Indice</button>
+        <button class="btn-s" onclick="showCorr('e1q4')">Voir correction</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q1-5 : modification cellule + ajout ligne + ajout colonne -->
+  <div class="qblk" id="e1q5">
+    <div class="qblk-hd" onclick="togQ(this)">
+      <div class="qn">Q6</div>
+      <div class="qt">Modifier la cellule index 2 colonne <code>Moy_T1</code> → 10.5, ajouter ligne index 5, ajouter colonne <code>Moyenne</code><span class="qs" id="e1q5-st"></span></div>
+      <div class="qa">›</div>
+    </div>
+    <div class="qblk-body">
+      <div class="fill-block" id="fc-e1q5">
+        <div class="fill-block-hd"><div class="dots"><span></span><span></span><span></span></div><span class="cb-fn">Script.py</span></div>
+        <div class="fill-lines">
+          <div class="fill-line"><span class="ln">1</span><span class="lc"><span class="cm"># Modifier une cellule</span></span></div>
+          <div class="fill-line"><span class="ln">2</span><span class="lc">df.<span class="fn">loc</span>[<input class="blank" data-ans="2" style="width:36px">, <span class="st">"Moy_T1"</span>] = <input class="blank" data-ans="10.5" style="width:56px"></span></div>
+          <div class="fill-line"><span class="ln">3</span><span class="lc"><span class="cm"># Ajouter une ligne à l'index 5</span></span></div>
+          <div class="fill-line"><span class="ln">4</span><span class="lc">df.<span class="fn">loc</span>[<input class="blank" data-ans="5" style="width:36px">] = [<span class="st">"E006"</span>, <span class="st">"Ben Ali"</span>, <span class="st">"Sara"</span>, <span class="st">"4EG1"</span>, <span class="nm">13.0</span>, <span class="nm">14.0</span>]</span></div>
+          <div class="fill-line"><span class="ln">5</span><span class="lc"><span class="cm"># Ajouter colonne Moyenne</span></span></div>
+          <div class="fill-line"><span class="ln">6</span><span class="lc">df[<span class="st">"Moyenne"</span>] = (df[<span class="st">"Moy_T1"</span>] + df[<span class="st">"Moy_T2"</span>]) <input class="blank" data-ans="/" style="width:36px"> <span class="nm">2</span></span></div>
+        </div>
+      </div>
+      <div class="hbox" id="e1q5-hint"></div>
+      <div class="fb"   id="e1q5-fb"></div>
+      <div class="corr" id="e1q5-corr">
+        <div class="corr-lbl">✅ Correction</div>
+        <div class="cb"><div class="cb-hd"><div class="dots"><span></span><span></span><span></span></div></div>
+          <div class="cb-body">df.<span class="fn">loc</span>[<span class="nm">2</span>, <span class="st">"Moy_T1"</span>] = <span class="nm">10.5</span>
+df.<span class="fn">loc</span>[<span class="nm">5</span>] = [<span class="st">"E006"</span>, <span class="st">"Ben Ali"</span>, <span class="st">"Sara"</span>, <span class="st">"4EG1"</span>, <span class="nm">13.0</span>, <span class="nm">14.0</span>]
+df[<span class="st">"Moyenne"</span>] = (df[<span class="st">"Moy_T1"</span>] + df[<span class="st">"Moy_T2"</span>]) / <span class="nm">2</span></div>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn-v" onclick="checkFills('e1q5',1,5)">Valider ✓</button>
+        <button class="btn-h" onclick="doHint(1,5)">💡 Indice</button>
+        <button class="btn-s" onclick="showCorr('e1q5')">Voir correction</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q1-6 : drop_duplicates + dropna lignes + dropna colonnes -->
+  <div class="qblk" id="e1q6">
+    <div class="qblk-hd" onclick="togQ(this)">
+      <div class="qn">Q7</div>
+      <div class="qt">Supprimer les doublons, supprimer les lignes NaN, puis les colonnes NaN<span class="qs" id="e1q6-st"></span></div>
+      <div class="qa">›</div>
+    </div>
+    <div class="qblk-body">
+      <div class="fill-block" id="fc-e1q6">
+        <div class="fill-block-hd"><div class="dots"><span></span><span></span><span></span></div><span class="cb-fn">Script.py</span></div>
+        <div class="fill-lines">
+          <div class="fill-line"><span class="ln">1</span><span class="lc">df.<input class="blank" data-ans="drop_duplicates()" style="width:148px"><span class="cm">        # Supprime les doublons</span></span></div>
+          <div class="fill-line"><span class="ln">2</span><span class="lc">df.<input class="blank" data-ans="dropna()" style="width:80px"><span class="cm">                    # Supprime les lignes NaN</span></span></div>
+          <div class="fill-line"><span class="ln">3</span><span class="lc">df.<span class="fn">dropna</span>(<input class="blank" data-ans="axis=1" style="width:68px">)<span class="cm">            # Supprime les colonnes NaN</span></span></div>
+        </div>
+      </div>
+      <div class="hbox" id="e1q6-hint"></div>
+      <div class="fb"   id="e1q6-fb"></div>
+      <div class="corr" id="e1q6-corr">
+        <div class="corr-lbl">✅ Correction</div>
+        <div class="cb"><div class="cb-hd"><div class="dots"><span></span><span></span><span></span></div></div>
+          <div class="cb-body">df.<span class="fn">drop_duplicates</span>()
+df.<span class="fn">dropna</span>()
+df.<span class="fn">dropna</span>(axis=<span class="nm">1</span>)</div>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn-v" onclick="checkFills('e1q6',1,6)">Valider ✓</button>
+        <button class="btn-h" onclick="doHint(1,6)">💡 Indice</button>
+        <button class="btn-s" onclick="showCorr('e1q6')">Voir correction</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q1-7 : stats + groupby -->
+  <div class="qblk" id="e1q7">
+    <div class="qblk-hd" onclick="togQ(this)">
+      <div class="qn">Q8</div>
+      <div class="qt">Calculer min, max, sum, count, mean de <code>Moy_T1</code>, puis groupby <code>Classe</code> → mean<span class="qs" id="e1q7-st"></span></div>
+      <div class="qa">›</div>
+    </div>
+    <div class="qblk-body">
+      <div class="fill-block" id="fc-e1q7">
+        <div class="fill-block-hd"><div class="dots"><span></span><span></span><span></span></div><span class="cb-fn">Script.py</span></div>
+        <div class="fill-lines">
+          <div class="fill-line"><span class="ln">1</span><span class="lc"><span class="fn">print</span>(df[<span class="st">"Moy_T1"</span>].<input class="blank" data-ans="min()" style="width:60px">)<span class="cm">   # → 8.5</span></span></div>
+          <div class="fill-line"><span class="ln">2</span><span class="lc"><span class="fn">print</span>(df[<span class="st">"Moy_T1"</span>].<input class="blank" data-ans="max()" style="width:60px">)<span class="cm">   # → 17.0</span></span></div>
+          <div class="fill-line"><span class="ln">3</span><span class="lc"><span class="fn">print</span>(df[<span class="st">"Moy_T1"</span>].<input class="blank" data-ans="sum()" style="width:60px">)<span class="cm">   # → 63.0</span></span></div>
+          <div class="fill-line"><span class="ln">4</span><span class="lc"><span class="fn">print</span>(df[<span class="st">"Moy_T1"</span>].<input class="blank" data-ans="count()" style="width:68px">)<span class="cm"> # → 5</span></span></div>
+          <div class="fill-line"><span class="ln">5</span><span class="lc"><span class="fn">print</span>(df[<span class="st">"Moy_T1"</span>].<input class="blank" data-ans="mean()" style="width:68px">)<span class="cm">  # → 12.6</span></span></div>
+          <div class="fill-line"><span class="ln">6</span><span class="lc"><span class="fn">print</span>(df.<span class="fn">groupby</span>([<span class="st">"Classe"</span>])[<span class="st">"Moy_T1"</span>].<input class="blank" data-ans="mean()" style="width:68px">)</span></div>
+        </div>
+      </div>
+      <div class="hbox" id="e1q7-hint"></div>
+      <div class="fb"   id="e1q7-fb"></div>
+      <div class="corr" id="e1q7-corr">
+        <div class="corr-lbl">✅ Correction</div>
+        <div class="cb"><div class="cb-hd"><div class="dots"><span></span><span></span><span></span></div></div>
+          <div class="cb-body"><span class="fn">print</span>(df[<span class="st">"Moy_T1"</span>].<span class="fn">min</span>())    <span class="cm"># → 8.5</span>
+<span class="fn">print</span>(df[<span class="st">"Moy_T1"</span>].<span class="fn">max</span>())    <span class="cm"># → 17.0</span>
+<span class="fn">print</span>(df[<span class="st">"Moy_T1"</span>].<span class="fn">sum</span>())    <span class="cm"># → 63.0</span>
+<span class="fn">print</span>(df[<span class="st">"Moy_T1"</span>].<span class="fn">count</span>())  <span class="cm"># → 5</span>
+<span class="fn">print</span>(df[<span class="st">"Moy_T1"</span>].<span class="fn">mean</span>())   <span class="cm"># → 12.6</span>
+<span class="fn">print</span>(df.<span class="fn">groupby</span>([<span class="st">"Classe"</span>])[<span class="st">"Moy_T1"</span>].<span class="fn">mean</span>())</div>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn-v" onclick="checkFills('e1q7',1,7)">Valider ✓</button>
+        <button class="btn-h" onclick="doHint(1,7)">💡 Indice</button>
+        <button class="btn-s" onclick="showCorr('e1q7')">Voir correction</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q1-8 : filtrage simple + ET + OU + isin -->
+  <div class="qblk" id="e1q8">
+    <div class="qblk-hd" onclick="togQ(this)">
+      <div class="qn">Q9</div>
+      <div class="qt">Filtrage : classe 4EG1, ET moy &gt; 10, OU moy &gt; 15, isin classes<span class="qs" id="e1q8-st"></span></div>
+      <div class="qa">›</div>
+    </div>
+    <div class="qblk-body">
+      <div class="fill-block" id="fc-e1q8">
+        <div class="fill-block-hd"><div class="dots"><span></span><span></span><span></span></div><span class="cb-fn">Script.py</span></div>
+        <div class="fill-lines">
+          <div class="fill-line"><span class="ln">1</span><span class="lc"><span class="cm"># Condition simple : classe 4EG1</span></span></div>
+          <div class="fill-line"><span class="ln">2</span><span class="lc"><span class="fn">print</span>(df[df[<span class="st">"Classe"</span>] <input class="blank" data-ans="==" style="width:44px"> <span class="st">"4EG1"</span>])</span></div>
+          <div class="fill-line"><span class="ln">3</span><span class="lc"><span class="cm"># ET logique</span></span></div>
+          <div class="fill-line"><span class="ln">4</span><span class="lc"><span class="fn">print</span>(df[(df[<span class="st">"Classe"</span>]==<span class="st">"4EG1"</span>) <input class="blank" data-ans="&amp;" style="width:36px"> (df[<span class="st">"Moy_T1"</span>]&gt;<span class="nm">10</span>)])</span></div>
+          <div class="fill-line"><span class="ln">5</span><span class="lc"><span class="cm"># OU logique</span></span></div>
+          <div class="fill-line"><span class="ln">6</span><span class="lc"><span class="fn">print</span>(df[(df[<span class="st">"Moy_T1"</span>]&gt;<span class="nm">15</span>) <input class="blank" data-ans="|" style="width:36px"> (df[<span class="st">"Moy_T2"</span>]&gt;<span class="nm">15</span>)])</span></div>
+          <div class="fill-line"><span class="ln">7</span><span class="lc"><span class="cm"># isin</span></span></div>
+          <div class="fill-line"><span class="ln">8</span><span class="lc"><span class="fn">print</span>(df[df[<span class="st">"Classe"</span>].<input class="blank" data-ans="isin" style="width:56px">([<span class="st">"4EG1"</span>,<span class="st">"4EG2"</span>])])</span></div>
+        </div>
+      </div>
+      <div class="hbox" id="e1q8-hint"></div>
+      <div class="fb"   id="e1q8-fb"></div>
+      <div class="corr" id="e1q8-corr">
+        <div class="corr-lbl">✅ Correction</div>
+        <div class="cb"><div class="cb-hd"><div class="dots"><span></span><span></span><span></span></div></div>
+          <div class="cb-body"><span class="fn">print</span>(df[df[<span class="st">"Classe"</span>] == <span class="st">"4EG1"</span>])
+<span class="fn">print</span>(df[(df[<span class="st">"Classe"</span>]==<span class="st">"4EG1"</span>) &amp; (df[<span class="st">"Moy_T1"</span>]&gt;<span class="nm">10</span>)])
+<span class="fn">print</span>(df[(df[<span class="st">"Moy_T1"</span>]&gt;<span class="nm">15</span>) | (df[<span class="st">"Moy_T2"</span>]&gt;<span class="nm">15</span>)])
+<span class="fn">print</span>(df[df[<span class="st">"Classe"</span>].<span class="fn">isin</span>([<span class="st">"4EG1"</span>,<span class="st">"4EG2"</span>])])</div>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn-v" onclick="checkFills('e1q8',1,8)">Valider ✓</button>
+        <button class="btn-h" onclick="doHint(1,8)">💡 Indice</button>
+        <button class="btn-s" onclick="showCorr('e1q8')">Voir correction</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q1-9 : sort_values + graphiques -->
+  <div class="qblk" id="e1q9">
+    <div class="qblk-hd" onclick="togQ(this)">
+      <div class="qn">Q10</div>
+      <div class="qt">Trier par <code>Moy_T1</code> décroissant, puis créer un graphique en courbe rouge<span class="qs" id="e1q9-st"></span></div>
+      <div class="qa">›</div>
+    </div>
+    <div class="qblk-body">
+      <div class="fill-block" id="fc-e1q9">
+        <div class="fill-block-hd"><div class="dots"><span></span><span></span><span></span></div><span class="cb-fn">Script.py</span></div>
+        <div class="fill-lines">
+          <div class="fill-line"><span class="ln">1</span><span class="lc"><span class="kw">import</span> matplotlib.pyplot <span class="kw">as</span> <span class="kw2">plt</span></span></div>
+          <div class="fill-line"><span class="ln">2</span><span class="lc"><span class="cm"># Tri décroissant</span></span></div>
+          <div class="fill-line"><span class="ln">3</span><span class="lc">B = df.<span class="fn">sort_values</span>(by=[<span class="st">"Moy_T1"</span>], ascending=[<input class="blank" data-ans="False" style="width:60px">])</span></div>
+          <div class="fill-line"><span class="ln">4</span><span class="lc"><span class="cm"># Graphique en courbe rouge</span></span></div>
+          <div class="fill-line"><span class="ln">5</span><span class="lc">df.<span class="fn">plot</span>.<input class="blank" data-ans="line" style="width:56px">(x=<span class="st">"Nom"</span>, y=<span class="st">"Moy_T1"</span>, title=<span class="st">"Moyennes"</span>, color=<span class="st">"red"</span>)</span></div>
+          <div class="fill-line"><span class="ln">6</span><span class="lc"><span class="kw2">plt</span>.<input class="blank" data-ans="show()" style="width:68px"></span></div>
+        </div>
+      </div>
+      <div class="hbox" id="e1q9-hint"></div>
+      <div class="fb"   id="e1q9-fb"></div>
+      <div class="corr" id="e1q9-corr">
+        <div class="corr-lbl">✅ Correction</div>
+        <div class="cb"><div class="cb-hd"><div class="dots"><span></span><span></span><span></span></div></div>
+          <div class="cb-body">B = df.<span class="fn">sort_values</span>(by=[<span class="st">"Moy_T1"</span>], ascending=[<span class="kw2">False</span>])
+df.<span class="fn">plot</span>.<span class="fn">line</span>(x=<span class="st">"Nom"</span>, y=<span class="st">"Moy_T1"</span>, title=<span class="st">"Moyennes"</span>, color=<span class="st">"red"</span>)
+<span class="kw2">plt</span>.<span class="fn">show</span>()</div>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn-v" onclick="checkFills('e1q9',1,9)">Valider ✓</button>
+        <button class="btn-h" onclick="doHint(1,9)">💡 Indice</button>
+        <button class="btn-s" onclick="showCorr('e1q9')">Voir correction</button>
+      </div>
+    </div>
+  </div>
+</div><!-- /ex1 -->
+
+<!-- ════════════════════════════════════════════════════════
+  EXERCICE 3 — ÉCRIRE LE CODE  |  ventes.csv
+════════════════════════════════════════════════════════ -->
+<div class="ex-panel" id="ex2">
+  <div class="ctx open">
+    <div class="ctx-hd" onclick="togCtx(this)">
+      <div class="ctx-tag" style="background:rgba(224,123,41,.12);color:var(--orange)">📋 Contexte</div>
+      <div class="ctx-ttl">Analyse des ventes — <code>ventes.csv</code> (sep=",", exporté depuis Access) <span class="ctx-arr">›</span></div>
+    </div>
+    <div class="ctx-body">
+      <p>La boutique exporte ses ventes depuis Access dans <strong>ventes.csv</strong> (séparateur <strong>,</strong>). Alias : <code>import pandas as ps</code> et <code>import matplotlib.pyplot as plt</code></p>
+      <div class="dt-wrap">
+        <table class="dt">
+          <thead><tr><th></th><th>Num_Vente</th><th>Vendeur</th><th>Region</th><th>Produit</th><th>Qt_Vendue</th><th>Prix_Vente</th></tr></thead>
+          <tbody>
+            <tr><td class="ix">0</td><td>V001</td><td>Mejri</td><td>Nord</td><td>Cahier A4</td><td>50</td><td>2.500</td></tr>
+            <tr><td class="ix">1</td><td>V002</td><td>Belhaj</td><td>Sud</td><td>Stylo</td><td>200</td><td>0.800</td></tr>
+            <tr><td class="ix">2</td><td>V003</td><td>Mejri</td><td>Nord</td><td>Cartable</td><td>8</td><td>35.000</td></tr>
+            <tr><td class="ix">3</td><td>V004</td><td>Zouari</td><td>Centre</td><td>Cahier A4</td><td>120</td><td>2.500</td></tr>
+            <tr><td class="ix">4</td><td>V005</td><td>Belhaj</td><td>Sud</td><td>Règle</td><td>80</td><td>1.200</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="info info-g" style="margin-top:10px"><span>💡</span><div>Écris ton code librement. La validation vérifie la présence des éléments clés.</div></div>
+    </div>
+  </div>
+  <div class="pstrip"><span class="pstrip-lbl">Progression</span><span id="strip2"></span></div>
+  <div class="sco" id="sco2"></div>
+
+  <!-- Q2-0 -->
+  <div class="qblk open" id="e2q0">
+    <div class="qblk-hd" onclick="togQ(this)">
+      <div class="qn">Q1</div>
+      <div class="qt">Importer pandas, charger <code>ventes.csv</code>, afficher <code>shape</code>, <code>size</code> et les 3 dernières lignes<span class="qs" id="e2q0-st"></span></div>
+      <div class="qa">›</div>
+    </div>
+    <div class="qblk-body">
+      <div class="enonce">Écris les instructions en utilisant l'alias <strong>ps</strong> et en tenant compte du séparateur du fichier.</div>
+      <textarea class="code-area" id="e2q0-in" placeholder="Écris ton code ici…" rows="5" spellcheck="false"></textarea>
+      <div class="hbox" id="e2q0-hint"></div>
+      <div class="fb"   id="e2q0-fb"></div>
+      <div class="corr" id="e2q0-corr">
+        <div class="corr-lbl">✅ Correction</div>
+        <div class="cb"><div class="cb-hd"><div class="dots"><span></span><span></span><span></span></div></div>
+          <div class="cb-body"><span class="kw">import</span> pandas <span class="kw">as</span> <span class="al">ps</span>
+df = <span class="al">ps</span>.<span class="fn">read_csv</span>(<span class="st">"ventes.csv"</span>, sep=<span class="st">","</span>)
+<span class="fn">print</span>(df.shape)
+<span class="fn">print</span>(df.size)
+<span class="fn">print</span>(df.<span class="fn">tail</span>(<span class="nm">3</span>))</div>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn-v" onclick="checkCode('e2q0',2,0)">Valider ✓</button>
+        <button class="btn-h" onclick="doHint(2,0)">💡 Indice</button>
+        <button class="btn-s" onclick="showCorr('e2q0')">Voir correction</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q2-1 -->
+  <div class="qblk" id="e2q1">
+    <div class="qblk-hd" onclick="togQ(this)">
+      <div class="qn">Q2</div>
+      <div class="qt">Afficher : les colonnes <code>Vendeur</code> et <code>Produit</code>, la ligne index 2, la cellule index 3 colonne <code>Vendeur</code><span class="qs" id="e2q1-st"></span></div>
+      <div class="qa">›</div>
+    </div>
+    <div class="qblk-body">
+      <div class="enonce">Utilise les syntaxes d'affichage multi-colonnes, <code>loc</code> ligne et <code>loc</code> cellule.</div>
+      <textarea class="code-area" id="e2q1-in" placeholder="Écris ton code ici…" rows="4" spellcheck="false"></textarea>
+      <div class="hbox" id="e2q1-hint"></div>
+      <div class="fb"   id="e2q1-fb"></div>
+      <div class="corr" id="e2q1-corr">
+        <div class="corr-lbl">✅ Correction</div>
+        <div class="cb"><div class="cb-hd"><div class="dots"><span></span><span></span><span></span></div></div>
+          <div class="cb-body"><span class="fn">print</span>(df[[<span class="st">"Vendeur"</span>, <span class="st">"Produit"</span>]])
+<span class="fn">print</span>(df.<span class="fn">loc</span>[<span class="nm">2</span>])
+<span class="fn">print</span>(df.<span class="fn">loc</span>[<span class="nm">3</span>, <span class="st">"Vendeur"</span>])   <span class="cm"># → "Zouari"</span></div>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn-v" onclick="checkCode('e2q1',2,1)">Valider ✓</button>
+        <button class="btn-h" onclick="doHint(2,1)">💡 Indice</button>
+        <button class="btn-s" onclick="showCorr('e2q1')">Voir correction</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q2-2 -->
+  <div class="qblk" id="e2q2">
+    <div class="qblk-hd" onclick="togQ(this)">
+      <div class="qn">Q3</div>
+      <div class="qt">Ajouter colonne <code>CA</code> = Qt_Vendue × Prix_Vente, modifier la cellule index 0 colonne <code>CA</code> → 130, ajouter une ligne index 5<span class="qs" id="e2q2-st"></span></div>
+      <div class="qa">›</div>
+    </div>
+    <div class="qblk-body">
+      <div class="enonce">Syntaxe ajout colonne, modification cellule et ajout ligne.</div>
+      <textarea class="code-area" id="e2q2-in" placeholder="Écris ton code ici…" rows="5" spellcheck="false"></textarea>
+      <div class="hbox" id="e2q2-hint"></div>
+      <div class="fb"   id="e2q2-fb"></div>
+      <div class="corr" id="e2q2-corr">
+        <div class="corr-lbl">✅ Correction</div>
+        <div class="cb"><div class="cb-hd"><div class="dots"><span></span><span></span><span></span></div></div>
+          <div class="cb-body">df[<span class="st">"CA"</span>] = df[<span class="st">"Qt_Vendue"</span>] * df[<span class="st">"Prix_Vente"</span>]
+df.<span class="fn">loc</span>[<span class="nm">0</span>, <span class="st">"CA"</span>] = <span class="nm">130</span>
+df.<span class="fn">loc</span>[<span class="nm">5</span>] = [<span class="st">"V006"</span>, <span class="st">"Mejri"</span>, <span class="st">"Nord"</span>, <span class="st">"Stylo"</span>, <span class="nm">100</span>, <span class="nm">0.8</span>, <span class="nm">80</span>]</div>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn-v" onclick="checkCode('e2q2',2,2)">Valider ✓</button>
+        <button class="btn-h" onclick="doHint(2,2)">💡 Indice</button>
+        <button class="btn-s" onclick="showCorr('e2q2')">Voir correction</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q2-3 -->
+  <div class="qblk" id="e2q3">
+    <div class="qblk-hd" onclick="togQ(this)">
+      <div class="qn">Q4</div>
+      <div class="qt">Renommer <code>Qt_Vendue</code> → <code>Quantite</code>, supprimer la colonne <code>Num_Vente</code>, supprimer les lignes 3 et 4<span class="qs" id="e2q3-st"></span></div>
+      <div class="qa">›</div>
+    </div>
+    <div class="qblk-body">
+      <textarea class="code-area" id="e2q3-in" placeholder="Écris ton code ici…" rows="4" spellcheck="false"></textarea>
+      <div class="hbox" id="e2q3-hint"></div>
+      <div class="fb"   id="e2q3-fb"></div>
+      <div class="corr" id="e2q3-corr">
+        <div class="corr-lbl">✅ Correction</div>
+        <div class="cb"><div class="cb-hd"><div class="dots"><span></span><span></span><span></span></div></div>
+          <div class="cb-body">df2 = df.<span class="fn">rename</span>(columns={<span class="st">"Qt_Vendue"</span>: <span class="st">"Quantite"</span>})
+df3 = df.<span class="fn">drop</span>(columns=[<span class="st">"Num_Vente"</span>])
+df4 = df.<span class="fn">drop</span>([<span class="nm">3</span>, <span class="nm">4</span>])</div>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn-v" onclick="checkCode('e2q3',2,3)">Valider ✓</button>
+        <button class="btn-h" onclick="doHint(2,3)">💡 Indice</button>
+        <button class="btn-s" onclick="showCorr('e2q3')">Voir correction</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q2-4 -->
+  <div class="qblk" id="e2q4">
+    <div class="qblk-hd" onclick="togQ(this)">
+      <div class="qn">Q5</div>
+      <div class="qt">Calculer : sum, min, max, mean, count de <code>Qt_Vendue</code>, puis groupby <code>Vendeur</code> → sum de <code>Qt_Vendue</code><span class="qs" id="e2q4-st"></span></div>
+      <div class="qa">›</div>
+    </div>
+    <div class="qblk-body">
+      <textarea class="code-area" id="e2q4-in" placeholder="Écris ton code ici…" rows="7" spellcheck="false"></textarea>
+      <div class="hbox" id="e2q4-hint"></div>
+      <div class="fb"   id="e2q4-fb"></div>
+      <div class="corr" id="e2q4-corr">
+        <div class="corr-lbl">✅ Correction</div>
+        <div class="cb"><div class="cb-hd"><div class="dots"><span></span><span></span><span></span></div></div>
+          <div class="cb-body"><span class="fn">print</span>(df[<span class="st">"Qt_Vendue"</span>].<span class="fn">sum</span>())    <span class="cm"># → 458</span>
+<span class="fn">print</span>(df[<span class="st">"Qt_Vendue"</span>].<span class="fn">min</span>())    <span class="cm"># → 8</span>
+<span class="fn">print</span>(df[<span class="st">"Qt_Vendue"</span>].<span class="fn">max</span>())    <span class="cm"># → 200</span>
+<span class="fn">print</span>(df[<span class="st">"Qt_Vendue"</span>].<span class="fn">mean</span>())   <span class="cm"># → 91.6</span>
+<span class="fn">print</span>(df[<span class="st">"Qt_Vendue"</span>].<span class="fn">count</span>())  <span class="cm"># → 5</span>
+<span class="fn">print</span>(df.<span class="fn">groupby</span>([<span class="st">"Vendeur"</span>])[<span class="st">"Qt_Vendue"</span>].<span class="fn">sum</span>())</div>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn-v" onclick="checkCode('e2q4',2,4)">Valider ✓</button>
+        <button class="btn-h" onclick="doHint(2,4)">💡 Indice</button>
+        <button class="btn-s" onclick="showCorr('e2q4')">Voir correction</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q2-5 -->
+  <div class="qblk" id="e2q5">
+    <div class="qblk-hd" onclick="togQ(this)">
+      <div class="qn">Q6</div>
+      <div class="qt">Filtrer les ventes de la Région <code>"Nord"</code> ET Qt_Vendue &gt; 20, puis ventes Région <code>"Sud"</code> OU <code>"Centre"</code> avec isin<span class="qs" id="e2q5-st"></span></div>
+      <div class="qa">›</div>
+    </div>
+    <div class="qblk-body">
+      <textarea class="code-area" id="e2q5-in" placeholder="Écris ton code ici…" rows="5" spellcheck="false"></textarea>
+      <div class="hbox" id="e2q5-hint"></div>
+      <div class="fb"   id="e2q5-fb"></div>
+      <div class="corr" id="e2q5-corr">
+        <div class="corr-lbl">✅ Correction</div>
+        <div class="cb"><div class="cb-hd"><div class="dots"><span></span><span></span><span></span></div></div>
+          <div class="cb-body"><span class="fn">print</span>(df[(df[<span class="st">"Region"</span>]==<span class="st">"Nord"</span>) &amp; (df[<span class="st">"Qt_Vendue"</span>]&gt;<span class="nm">20</span>)])
+<span class="fn">print</span>(df[df[<span class="st">"Region"</span>].<span class="fn">isin</span>([<span class="st">"Sud"</span>, <span class="st">"Centre"</span>])])</div>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn-v" onclick="checkCode('e2q5',2,5)">Valider ✓</button>
+        <button class="btn-h" onclick="doHint(2,5)">💡 Indice</button>
+        <button class="btn-s" onclick="showCorr('e2q5')">Voir correction</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q2-6 -->
+  <div class="qblk" id="e2q6">
+    <div class="qblk-hd" onclick="togQ(this)">
+      <div class="qn">Q7</div>
+      <div class="qt">Nettoyer : supprimer doublons, lignes NaN, colonnes NaN, puis trier par <code>Qt_Vendue</code> décroissant<span class="qs" id="e2q6-st"></span></div>
+      <div class="qa">›</div>
+    </div>
+    <div class="qblk-body">
+      <textarea class="code-area" id="e2q6-in" placeholder="Écris ton code ici…" rows="5" spellcheck="false"></textarea>
+      <div class="hbox" id="e2q6-hint"></div>
+      <div class="fb"   id="e2q6-fb"></div>
+      <div class="corr" id="e2q6-corr">
+        <div class="corr-lbl">✅ Correction</div>
+        <div class="cb"><div class="cb-hd"><div class="dots"><span></span><span></span><span></span></div></div>
+          <div class="cb-body">df.<span class="fn">drop_duplicates</span>()
+df.<span class="fn">dropna</span>()
+df.<span class="fn">dropna</span>(axis=<span class="nm">1</span>)
+B = df.<span class="fn">sort_values</span>(by=[<span class="st">"Qt_Vendue"</span>], ascending=[<span class="kw2">False</span>])
+<span class="fn">print</span>(B)</div>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn-v" onclick="checkCode('e2q6',2,6)">Valider ✓</button>
+        <button class="btn-h" onclick="doHint(2,6)">💡 Indice</button>
+        <button class="btn-s" onclick="showCorr('e2q6')">Voir correction</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q2-7 -->
+  <div class="qblk" id="e2q7">
+    <div class="qblk-hd" onclick="togQ(this)">
+      <div class="qn">Q8</div>
+      <div class="qt">Créer un graphique à barres bleues (x=Vendeur, y=Qt_Vendue) et un graphique en courbe verte (x=Vendeur, y=Prix_Vente)<span class="qs" id="e2q7-st"></span></div>
+      <div class="qa">›</div>
+    </div>
+    <div class="qblk-body">
+      <div class="enonce">N'oublie pas d'importer matplotlib et d'afficher chaque graphique.</div>
+      <textarea class="code-area" id="e2q7-in" placeholder="Écris ton code ici…" rows="8" spellcheck="false"></textarea>
+      <div class="hbox" id="e2q7-hint"></div>
+      <div class="fb"   id="e2q7-fb"></div>
+      <div class="corr" id="e2q7-corr">
+        <div class="corr-lbl">✅ Correction</div>
+        <div class="cb"><div class="cb-hd"><div class="dots"><span></span><span></span><span></span></div></div>
+          <div class="cb-body"><span class="kw">import</span> matplotlib.pyplot <span class="kw">as</span> <span class="kw2">plt</span>
+df.<span class="fn">plot</span>.<span class="fn">bar</span>(x=<span class="st">"Vendeur"</span>, y=<span class="st">"Qt_Vendue"</span>, title=<span class="st">"Quantités"</span>, color=<span class="st">"blue"</span>)
+<span class="kw2">plt</span>.<span class="fn">show</span>()
+df.<span class="fn">plot</span>.<span class="fn">line</span>(x=<span class="st">"Vendeur"</span>, y=<span class="st">"Prix_Vente"</span>, title=<span class="st">"Prix"</span>, color=<span class="st">"green"</span>)
+<span class="kw2">plt</span>.<span class="fn">show</span>()</div>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn-v" onclick="checkCode('e2q7',2,7)">Valider ✓</button>
+        <button class="btn-h" onclick="doHint(2,7)">💡 Indice</button>
+        <button class="btn-s" onclick="showCorr('e2q7')">Voir correction</button>
+      </div>
+    </div>
+  </div>
+</div><!-- /ex2 -->
+
+</main>
+
+<!-- FLOATING BUTTONS -->
+<div class="floats">
+  <a href="index.html" class="fl fl-p">📚 Cours</a>
+  <a href="quiz.html"                         class="fl fl-o">🧠 Quiz</a>
+</div>
+
+<div class="footer">Exercices Pandas — 4ème Économie & Gestion 2024/2025</div>
+
+<script>
+// ══════════════════════════════════════════════════════════════
+// ALL DATA — stored in JS, never in onclick attributes
+// ══════════════════════════════════════════════════════════════
+
+// ── EX1 ORDER DATA ──────────────────────────────────────────
+const ORDER_DATA = [
+  { items: [
+    "import pandas as ps",
+    'df = ps.read_excel("produits.xlsx", "STOCK")',
+    "print(df.shape)",
+    "df.info()",
+    "print(df.head(3))"
+  ]},
+  { items: [
+    "import pandas as ps",
+    'df = ps.read_excel("produits.xlsx", "STOCK")',
+    'df2 = df.rename(columns={"Prix_Unit": "Prix"})',
+    "df3 = df2.drop([2, 4])",
+    "print(df3)"
+  ]},
+  { items: [
+    "import pandas as ps",
+    'df = ps.read_excel("produits.xlsx", "STOCK")',
+    'df["Valeur_Stock"] = df["Prix_Unit"] * df["Quantite"]',
+    'print(df["Valeur_Stock"].sum())',
+    'res = df.sort_values(by=["Valeur_Stock"], ascending=[False])',
+    "print(res)"
+  ]},
+  { items: [
+    "import pandas as ps",
+    'df = ps.read_excel("produits.xlsx", "STOCK")',
+    'sacs = df[df["Categorie"] == "Sac"]',
+    'print(sacs[["Designation", "Prix_Unit"]])',
+    'print(sacs.loc[2, "Prix_Unit"])'
+  ]},
+  { items: [
+    "import pandas as ps",
+    "import matplotlib.pyplot as plt",
+    'df = ps.DataFrame({"Produit":["Stylo","Cahier","Stylo"],"Prix":[0.8,2.5,0.8]})',
+    "df.drop_duplicates()",
+    "df.dropna()",
+    'df.plot.bar(x="Produit", y="Prix", title="Prix", color="blue")',
+    "plt.show()"
+  ]}
+];
+
+// ── EX2 HINTS ───────────────────────────────────────────────
+const HINTS2 = [
+  // Q0
+  ['Le séparateur d\'exportation Access est <code>;</code> → <code>sep=";"</code>.',
+   '<code>shape</code> → tuple (lignes, colonnes). <code>size</code> → lignes × colonnes.',
+   '<code>info()</code> affiche les types. <code>columns</code> affiche les noms.'],
+  // Q1
+  ['<code>head(n)</code> → n premières, <code>tail(n)</code> → n dernières.',
+   '<code>df.loc[N°Ligne]</code> → affiche une ligne entière.',
+   '<code>df.loc[N°Ligne, "NomColonne"]</code> → affiche une cellule.'],
+  // Q2
+  ['<code>df.loc[1:3]</code> → lignes 1, 2 et 3 (borne incluse avec loc).',
+   '<code>df.loc[[0,2,4]]</code> → double crochet pour lignes non consécutives.',
+   '<code>df["Col"][1:3]</code> → positions 1 et 2 (la borne 3 est exclue).'],
+  // Q3
+  ['Le paramètre de <code>rename()</code> est <code>columns=</code>.',
+   'Le paramètre de <code>drop()</code> pour supprimer une colonne est aussi <code>columns=</code>.'],
+  // Q4
+  ['Lignes non consécutives : <code>df.drop([N°1, N°2])</code>.',
+   'Lignes consécutives : <code>df.drop(df.index[debut:fin])</code> — fin exclue.',
+   'Pour supprimer 1, 2, 3 : utilise <code>index[1:4]</code>.'],
+  // Q5
+  ['Modifier cellule : <code>df.loc[N°ligne, "NomCol"] = Valeur</code>.',
+   'Ajouter ligne : <code>df.loc[N°ligne] = [Liste_Valeur]</code>.',
+   'Ajouter colonne : <code>df["NomCol"] = Valeur ou Formule</code>.'],
+  // Q6
+  ['<code>drop_duplicates()</code> → supprime les doublons.',
+   '<code>dropna()</code> → supprime les lignes NaN.',
+   '<code>dropna(axis=1)</code> → supprime les colonnes NaN.'],
+  // Q7
+  ['Fonctions disponibles : <code>min()</code>, <code>max()</code>, <code>sum()</code>, <code>count()</code>, <code>mean()</code>.',
+   'Syntaxe groupby : <code>df.groupby(["Col"])[" AutreCol"].NomFonction()</code>.'],
+  // Q8
+  ['Opérateur ET logique : <code>&amp;</code>. Opérateur OU logique : <code>|</code>.',
+   'Chaque condition entre <code>( )</code> avec <code>&amp;</code> ou <code>|</code>.',
+   '<code>isin(["val1","val2"])</code> → appartient à la liste.'],
+  // Q9
+  ['Tri décroissant : <code>ascending=[False]</code>.',
+   'Graphique courbe : <code>df.plot.line(x=..., y=..., title=..., color=...)</code>.',
+   'Ne pas oublier <code>plt.show()</code> après le graphique.']
+];
+
+// ── EX3 KEYWORDS + HINTS ────────────────────────────────────
+const CODE_CHECKS = {
+  'e2q0': { kw:['read_csv','ventes.csv','shape','size','tail(3)','tail( 3 )'],   hints:['Séparateur virgule : <code>sep=","</code>.','<code>tail(n)</code> → n dernières lignes.'] },
+  'e2q1': { kw:['[[','Vendeur','Produit','loc[2]','loc[ 2 ]','loc[3','Vendeur'],  hints:['Plusieurs colonnes : <code>df[["Col1","Col2"]]</code> — double crochet.','<code>df.loc[2]</code> → ligne index 2. <code>df.loc[3,"Vendeur"]</code> → cellule.'] },
+  'e2q2': { kw:['Qt_Vendue','Prix_Vente','*','CA','loc[0','loc[ 0 ]','loc[5','loc[ 5 ]'], hints:['<code>df["CA"] = df["Qt_Vendue"] * df["Prix_Vente"]</code>.','<code>df.loc[0,"CA"] = 130</code> pour modifier la cellule.','<code>df.loc[5] = [...]</code> pour ajouter la ligne.'] },
+  'e2q3': { kw:['rename','Quantite','drop','Num_Vente','columns','[3, 4]','[3,4]'], hints:['<code>rename(columns={"ancien":"nouveau"})</code>.','<code>drop(columns=["NomCol"])</code> pour supprimer une colonne.','<code>drop([3,4])</code> pour supprimer des lignes non consécutives.'] },
+  'e2q4': { kw:['sum()','min()','max()','mean()','count()','groupby','Vendeur','Qt_Vendue'], hints:['Syntaxe : <code>df["NomColonne"].sum()</code> etc.','groupby : <code>df.groupby(["Vendeur"])["Qt_Vendue"].sum()</code>.'] },
+  'e2q5': { kw:['Region','Nord','&','Qt_Vendue','>','isin','Sud','Centre'],         hints:['ET logique : <code>&amp;</code> avec chaque condition entre <code>()</code>.','<code>isin(["val1","val2"])</code> filtre par liste.'] },
+  'e2q6': { kw:['drop_duplicates','dropna()','dropna(axis=1)','sort_values','Qt_Vendue','False'], hints:['<code>drop_duplicates()</code>, <code>dropna()</code>, <code>dropna(axis=1)</code>.','<code>sort_values(by=["Col"], ascending=[False])</code>.'] },
+  'e2q7': { kw:['plot.bar','plot.line','Vendeur','Qt_Vendue','Prix_Vente','plt.show'],  hints:['<code>df.plot.bar(x=..., y=..., title=..., color=...)</code>.','<code>df.plot.line(x=..., y=..., title=..., color=...)</code>.','<code>plt.show()</code> après chaque graphique.'] }
+};
+
+// ── EX1 HINTS ───────────────────────────────────────────────
+const HINTS1 = [
+  // Q0
+  ['Commence par l\'importation de la bibliothèque.','<code>read_excel("fichier", "feuille")</code> charge les données.','<code>shape</code> → dimensions, <code>info()</code> → informations, <code>head(n)</code> → premières lignes.'],
+  // Q1
+  ['Commence par l\'import, puis le chargement.','<code>rename(columns={...})</code> renomme les colonnes.','<code>drop([N°1,N°2])</code> supprime des lignes non consécutives.'],
+  // Q2
+  ['Commence par import et chargement.','Ajouter une colonne calculée avant de calculer la somme.','Le tri vient après le calcul. <code>ascending=[False]</code> = décroissant.'],
+  // Q3
+  ['Commence par import et chargement.','Filtrer d\'abord, puis afficher les colonnes avec double crochet <code>[[]]</code>.','<code>df.loc[N°Ligne, "NomCol"]</code> affiche une cellule.'],
+  // Q4
+  ['Les 2 imports viennent en premier.','<code>DataFrame({"Col":[val,...]})</code> crée le DataFrame manuellement.','Nettoyage avant le graphique. <code>plot.bar()</code> puis <code>plt.show()</code>.']
+];
+
+// ══════════════════════════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════════════════════════
+const EX_SIZES = [ORDER_DATA.length, 10, 8]; // ex0=5, ex1=10, ex2=8
+const exState  = EX_SIZES.map(n=>Array(n).fill(null));
+const orderSt  = ORDER_DATA.map(d=>Array(d.items.length).fill(null));
+const hintIdx  = {}; // "ex-q" => idx
+
+// ══════════════════════════════════════════════════════════════
+// TOGGLES
+// ══════════════════════════════════════════════════════════════
+function togCtx(hd){ hd.closest('.ctx').classList.toggle('open'); }
+function togQ(hd){   hd.closest('.qblk').classList.toggle('open'); }
+function showEx(idx,btn){
+  document.querySelectorAll('.exbtn').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  document.querySelectorAll('.ex-panel').forEach((p,i)=>p.classList.toggle('on',i===idx));
+}
+
+// ══════════════════════════════════════════════════════════════
+// PROGRESS + SCORE
+// ══════════════════════════════════════════════════════════════
+function initStrips(){
+  EX_SIZES.forEach((n,ex)=>{
+    const el=document.getElementById('strip'+ex);
+    el.innerHTML='';
+    for(let q=0;q<n;q++){
+      const b=document.createElement('button');
+      b.className='pq'; b.id=`pq-${ex}-${q}`; b.title=`Q${q+1}`;
+      b.onclick=()=>{
+        const qel=document.getElementById(`e${ex}q${q}`);
+        if(qel){qel.classList.add('open');qel.scrollIntoView({behavior:'smooth',block:'center'});}
+      };
+      el.appendChild(b);
+    }
+  });
+}
+
+function markQ(ex,q,ok){
+  exState[ex][q]=ok;
+  const blk=document.getElementById(`e${ex}q${q}`);
+  blk.classList.remove('ok','ko');
+  blk.classList.add(ok?'ok':'ko');
+  const st=document.getElementById(`e${ex}q${q}-st`);
+  if(st) st.textContent=ok?'✅':'❌';
+  const pq=document.getElementById(`pq-${ex}-${q}`);
+  if(pq){pq.classList.remove('ok','ko');pq.classList.add(ok?'ok':'ko');}
+  updateGP();
+  checkSeriesDone(ex);
+}
+
+function updateGP(){
+  const total=EX_SIZES.reduce((a,b)=>a+b,0);
+  const ok=exState.flat().filter(x=>x===true).length;
+  document.getElementById('gp-txt').textContent=`${ok} / ${total} résolus`;
+}
+
+function checkSeriesDone(ex){
+  if(exState[ex].some(x=>x===null)) return;
+  const ok=exState[ex].filter(x=>x===true).length;
+  const total=EX_SIZES[ex];
+  const pct=Math.round(ok/total*100);
+  const col=pct>=70?'var(--mint)':pct>=50?'var(--orange)':'var(--red)';
+  const msgs=[[90,'🏆 Excellent !','Exercice maîtrisé !'],[70,'🎯 Très bien !','Quelques points à revoir.'],[0,'💪 Continue !','Relis le cours et retente.']];
+  const [,msg,sub]=msgs.find(([m])=>pct>=m);
+  const box=document.getElementById('sco'+ex);
+  box.innerHTML=`<div class="sco-pct" style="color:${col}">${pct}%</div>
+<div style="font-size:.75rem;color:var(--gray)">${ok}/${total} correctes</div>
+<div class="sco-bar"><div class="sco-fill" style="width:${pct}%;background:${col}"></div></div>
+<div style="font-size:.92rem;font-weight:700;margin-bottom:4px">${msg}</div>
+<div style="font-size:.8rem;color:var(--lightG)">${sub}</div>
+<div class="sco-btns">
+<button class="sco-btn sco-btn-m" onclick="resetEx(${ex})">🔄 Recommencer</button>
+<a href="quiz.html" class="sco-btn sco-btn-o">🧠 Quiz</a>
+</div>`;
+  box.classList.add('show');
+}
+
+// ══════════════════════════════════════════════════════════════
+// HINT + CORRECTION
+// ══════════════════════════════════════════════════════════════
+function doHint(ex,q){
+  const key=`${ex}-${q}`;
+  const hints = ex===0?HINTS1[q]: ex===1?HINTS2[q]: CODE_CHECKS['e2q'+q]?.hints||[];
+  if(!hints||!hints.length) return;
+  if(!hintIdx[key]) hintIdx[key]=0;
+  const box=document.getElementById(`e${ex}q${q}-hint`);
+  box.innerHTML=`<strong>💡 Indice ${hintIdx[key]+1}/${hints.length} :</strong> ${hints[hintIdx[key]]}`;
+  box.classList.add('show');
+  hintIdx[key]=(hintIdx[key]+1)%hints.length;
+}
+
+function showCorr(id){
+  document.getElementById(id+'-corr').classList.toggle('show');
+}
+
+function setFB(qid,ok,msg){
+  const el=document.getElementById(qid+'-fb');
+  el.className='fb show '+(ok?'fb-ok':'fb-ko');
+  el.innerHTML=msg;
+}
+
+// ══════════════════════════════════════════════════════════════
+// EX1 — ORDER
+// ══════════════════════════════════════════════════════════════
+function escH(s){
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function initOrder(q){
+  const data=ORDER_DATA[q];
+  const n=data.items.length;
+  const shuffled=[...Array(n).keys()].sort(()=>Math.random()-.5);
+  const bank=document.getElementById(`e0q${q}-bank`);
+  bank.innerHTML='';
+  shuffled.forEach(idx=>{
+    const el=document.createElement('div');
+    el.className='bank-item';
+    el.id=`bk-${q}-${idx}`;
+    el.dataset.idx=idx;
+    el.innerHTML=escH(data.items[idx]);
+    el.onclick=()=>placeItem(q,idx);
+    bank.appendChild(el);
+  });
+  const slots=document.getElementById(`e0q${q}-slots`);
+  slots.innerHTML='';
+  for(let s=0;s<n;s++){
+    const sl=document.createElement('div');
+    sl.className='slot'; sl.id=`sl-${q}-${s}`;
+    sl.innerHTML=`<span class="slot-txt slot-ph" id="slc-${q}-${s}">Clique sur une instruction…</span>`;
+    slots.appendChild(sl);
+  }
+}
+
+function placeItem(q,idx){
+  const first=orderSt[q].indexOf(null);
+  if(first===-1||orderSt[q].includes(idx)) return;
+  orderSt[q][first]=idx;
+  renderSlots(q);
+  document.getElementById(`bk-${q}-${idx}`).classList.add('used');
+}
+
+function removeFromSlot(q,s){
+  const idx=orderSt[q][s];
+  if(idx===null) return;
+  orderSt[q][s]=null;
+  const compact=orderSt[q].filter(x=>x!==null);
+  const n=ORDER_DATA[q].items.length;
+  orderSt[q]=[...compact,...Array(n-compact.length).fill(null)];
+  document.getElementById(`bk-${q}-${idx}`)?.classList.remove('used');
+  renderSlots(q);
+}
+
+function renderSlots(q){
+  const n=ORDER_DATA[q].items.length;
+  for(let s=0;s<n;s++){
+    const sl=document.getElementById(`sl-${q}-${s}`);
+    const ct=document.getElementById(`slc-${q}-${s}`);
+    const idx=orderSt[q][s];
+    sl.classList.remove('filled','ok','ko');
+    const oldRm=sl.querySelector('.slot-rm');
+    if(oldRm) oldRm.remove();
+    if(idx!==null){
+      sl.classList.add('filled');
+      ct.className='slot-txt';
+      ct.textContent=ORDER_DATA[q].items[idx];
+      const rm=document.createElement('button');
+      rm.className='slot-rm'; rm.textContent='✕'; rm.title='Retirer';
+      rm.onclick=(e)=>{e.stopPropagation();removeFromSlot(q,s);};
+      sl.appendChild(rm);
+    } else {
+      ct.className='slot-txt slot-ph';
+      ct.textContent='Clique sur une instruction…';
+    }
+  }
+}
+
+function checkOrder(ex,q){
+  const n=ORDER_DATA[q].items.length;
+  if(orderSt[q].some(x=>x===null)){
+    setFB(`e0q${q}`,false,'⚠️ Place toutes les instructions avant de valider.');
+    return;
+  }
+  let allOk=true;
+  for(let s=0;s<n;s++){
+    const sl=document.getElementById(`sl-${q}-${s}`);
+    sl.classList.remove('filled','ok','ko');
+    const ok=orderSt[q][s]===s;
+    sl.classList.add(ok?'ok':'ko');
+    if(!ok) allOk=false;
+  }
+  if(allOk){
+    setFB(`e0q${q}`,true,'✅ <strong>Parfait !</strong> Toutes les instructions sont dans le bon ordre.');
+    document.querySelectorAll(`#e0q${q}-bank .bank-item`).forEach(b=>b.style.pointerEvents='none');
+    document.querySelectorAll(`#e0q${q}-slots .slot-rm`).forEach(r=>r.remove());
+  } else {
+    setFB(`e0q${q}`,false,'❌ <strong>Ordre incorrect.</strong> Les emplacements rouges sont mal placés. Retire et réessaie.');
+  }
+  markQ(ex,q,allOk);
+}
+
+// ══════════════════════════════════════════════════════════════
+// EX2 — FILL
+// ══════════════════════════════════════════════════════════════
+function checkFills(qid,ex,q){
+  const inputs=document.querySelectorAll(`#fc-${qid} .blank`);
+  if(!inputs.length){setFB(qid,false,'⚠️ Aucun champ trouvé.');return;}
+  const norm=s=>s.replace(/\s+/g,'').toLowerCase()
+    .replace(/&amp;/g,'&').replace(/&gt;/g,'>').replace(/&lt;/g,'<').replace(/&quot;/g,'"');
+  let allOk=true;
+  inputs.forEach(inp=>{
+    const raw=inp.value.trim();
+    const acceptable=inp.dataset.ans.split('|').map(norm);
+    const ok=acceptable.includes(norm(raw));
+    inp.classList.remove('ok','ko');
+    inp.classList.add(ok?'ok':'ko');
+    if(!ok) allOk=false;
+  });
+  if(allOk){
+    setFB(qid,true,'✅ <strong>Tous les vides sont corrects !</strong>');
+    inputs.forEach(i=>{i.disabled=true;});
+  } else {
+    setFB(qid,false,'❌ <strong>Certains vides sont incorrects.</strong> Les cases rouges indiquent les erreurs.');
+  }
+  markQ(ex,q,allOk);
+}
+
+// ══════════════════════════════════════════════════════════════
+// EX3 — CODE
+// ══════════════════════════════════════════════════════════════
+function checkCode(qid,ex,q){
+  const ta=document.getElementById(qid+'-in');
+  const val=ta.value;
+  if(!val.trim()){setFB(qid,false,'⚠️ Écris ton code avant de valider.');return;}
+  const cfg=CODE_CHECKS[qid];
+  if(!cfg){setFB(qid,false,'⚠️ Configuration manquante.');return;}
+  const norm=val.replace(/\s+/g,' ').toLowerCase();
+  const allOk=cfg.kw.every(kw=>norm.includes(kw.toLowerCase()));
+  ta.classList.remove('ok','ko');
+  ta.classList.add(allOk?'ok':'ko');
+  if(allOk){
+    setFB(qid,true,'✅ <strong>Bonne réponse !</strong> Tous les éléments essentiels sont présents.');
+  } else {
+    const miss=cfg.kw.filter(kw=>!norm.includes(kw.toLowerCase())).slice(0,3);
+    setFB(qid,false,`❌ <strong>Incomplet.</strong> Vérifie : ${miss.map(k=>`<code>${escH(k)}</code>`).join(', ')}`);
+  }
+  markQ(ex,q,allOk);
+}
+
+// ══════════════════════════════════════════════════════════════
+// RESET
+// ══════════════════════════════════════════════════════════════
+function resetEx(ex){
+  exState[ex]=Array(EX_SIZES[ex]).fill(null);
+  document.getElementById('sco'+ex).classList.remove('show');
+  // Clear hint indices for this ex
+  Object.keys(hintIdx).filter(k=>k.startsWith(ex+'-')).forEach(k=>delete hintIdx[k]);
+  updateGP();
+  for(let q=0;q<EX_SIZES[ex];q++){
+    const qid=`e${ex}q${q}`;
+    const blk=document.getElementById(qid);
+    if(!blk) continue;
+    blk.classList.remove('ok','ko','open');
+    if(q===0) blk.classList.add('open');
+    const st=document.getElementById(`${qid}-st`); if(st) st.textContent='';
+    const fb=document.getElementById(`${qid}-fb`); if(fb){fb.className='fb';fb.innerHTML='';}
+    const hint=document.getElementById(`${qid}-hint`); if(hint){hint.classList.remove('show');hint.innerHTML='';}
+    const corr=document.getElementById(`${qid}-corr`); if(corr) corr.classList.remove('show');
+    const pq=document.getElementById(`pq-${ex}-${q}`); if(pq) pq.classList.remove('ok','ko');
+    if(ex===0){
+      orderSt[q]=Array(ORDER_DATA[q].items.length).fill(null);
+      initOrder(q);
+    } else if(ex===1){
+      document.querySelectorAll(`#fc-${qid} .blank`).forEach(i=>{i.disabled=false;i.value='';i.classList.remove('ok','ko');});
+    } else {
+      const ta=document.getElementById(`${qid}-in`); if(ta){ta.value='';ta.classList.remove('ok','ko');}
+    }
+  }
+}
+
+// ══════════════════════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════════════════════
+initStrips();
+ORDER_DATA.forEach((_,q)=>initOrder(q));
+updateGP();
+
+// Enter on blank inputs → validate
+document.querySelectorAll('.blank').forEach(inp=>{
+  inp.addEventListener('keydown',e=>{
+    if(e.key==='Enter'){
+      const btn=inp.closest('.qblk-body')?.querySelector('.btn-v');
+      if(btn) btn.click();
+    }
+  });
+});
+</script>
+</body>
+</html>
